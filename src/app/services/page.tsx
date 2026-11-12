@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Check, ArrowRight, MessageSquare, Compass, ShieldCheck } from "lucide-react";
+import { Check, ArrowRight, MessageSquare, Compass, ShieldCheck, MapPin } from "lucide-react";
 import { services } from "@/data/services";
 import ParallaxHeader from "@/components/ParallaxHeader";
 import Magnetic from "@/components/Magnetic";
@@ -18,17 +18,20 @@ export default function Services() {
     <div className="pt-24 min-h-screen">
       {/* Page Header */}
       <ParallaxHeader
-        imageSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuAN7D5uZaXxROP-uUKFUjZNRFX5ARyZ4UyGV22iEILh0exDk4NVeERIOtx_nHBOxqoNk7QBxnYHNIb_jdCvei64c_b3J8L-7XobxUL5lcRihBYj61Z-jiMZtzJj2foZiF7WVIpkVyTwD3rfY0zveAcoLvCpfHdYWcMw3Z1fdE688yi7-2S78Z9bd4eIlb6-xWQlg22GPF06RxN2oa1L2vOw62F8q-_Q18l90HHStFYqKQqNIUhyV6Cc"
-        imageAlt="Scenic road travel"
-        category="Our Capabilities"
-        title="WanderNest Services"
-        description="From luxury wedding convoys and corporate retreats to airport transfers and weekend tour packages, we deliver comfortable, reliable journeys."
+        imageSrc="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80"
+        imageAlt="SMS Tours and Travels vehicles"
+        category="SMS TOURS AND TRAVELS • PALLIKARANAI, CHENNAI"
+        title="Our Travel & Rental Services"
+        description="From luxury wedding convoys, Sabarimala yatras, and corporate retreats to airport transfers, school/college industrial visits, and holiday tour packages, we deliver reliable journeys across Tamil Nadu, Kerala, and Karnataka."
       />
 
       {/* Alternating Services Layout */}
       <section className="py-12 sm:py-20 px-4 sm:px-6 md:px-margin-desktop max-w-7xl mx-auto flex flex-col gap-12 sm:gap-20">
         {services.map((service, idx) => {
           const isEven = idx % 2 === 0;
+          const whatsappMsg = `Hello ${businessConfig.name},\nI would like to enquire about your service: "${service.title}".\nPlease share vehicle options, availability, and pricing quotation.`;
+          const whatsappUrl = `https://wa.me/${businessConfig.phoneRaw}?text=${encodeURIComponent(whatsappMsg)}`;
+
           return (
             <motion.div
               key={service.id}
@@ -41,28 +44,55 @@ export default function Services() {
               }`}
             >
               {/* Image Block */}
-              <div className="w-full lg:w-1/2 h-[220px] sm:h-[320px] rounded-2xl overflow-hidden relative shadow-sm border border-surface-container-highest/60">
+              <div className="w-full lg:w-1/2 h-[240px] sm:h-[340px] rounded-3xl overflow-hidden relative shadow-md border border-surface-container-highest/60 group">
                 <img
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   src={service.image}
                   alt={service.title}
+                  loading="lazy"
                 />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute bottom-4 left-4 text-white">
+                  <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block">
+                    SMS TOURS AND TRAVELS
+                  </span>
+                  <h3 className="font-display font-bold text-lg sm:text-xl drop-shadow">
+                    {service.title}
+                  </h3>
+                </div>
               </div>
 
               {/* Text Block */}
               <div className="w-full lg:w-1/2 flex flex-col items-start">
-                <div className="bg-primary/5 text-primary p-2.5 sm:p-3 rounded-lg mb-3 sm:mb-4">
+                <div className="bg-primary/5 text-primary p-2.5 sm:p-3 rounded-2xl mb-3 sm:mb-4">
                   <Compass className="h-5 w-5 sm:h-6 sm:w-6" />
                 </div>
                 <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-3 sm:mb-4">
                   {service.title}
                 </h2>
-                <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-4 sm:mb-6">
+                <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-4 sm:mb-5">
                   {service.description}
                 </p>
 
+                {/* Popular Destinations Tags */}
+                {service.destinations && (
+                  <div className="mb-5 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-slate-500 flex items-center gap-1 mr-1">
+                      <MapPin className="h-3 w-3 text-secondary" /> Popular Routes:
+                    </span>
+                    {service.destinations.map((dest, i) => (
+                      <span
+                        key={i}
+                        className="bg-slate-100 text-slate-700 text-[10px] font-semibold px-2.5 py-0.5 rounded-full"
+                      >
+                        {dest}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 {/* Features checklist */}
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-on-surface font-semibold mb-8 w-full">
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-on-surface font-semibold mb-6 w-full">
                   {service.features.map((feat, i) => (
                     <li key={i} className="flex items-center gap-2">
                       <Check className="h-4.5 w-4.5 text-emerald-600 shrink-0" />
@@ -75,20 +105,20 @@ export default function Services() {
                   <Magnetic>
                     <Link
                       href="/contact"
-                      className="bg-secondary hover:bg-secondary/90 text-white font-semibold py-2.5 px-6 rounded-full text-xs shadow-md transition-all duration-200 hover-glow flex items-center gap-1.5"
+                      className="bg-primary hover:bg-primary/90 text-white font-semibold py-2.5 px-6 rounded-full text-xs shadow-md transition-all duration-200 hover-glow flex items-center gap-1.5"
                     >
-                      Enquire Now
+                      <span>Custom Quote</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Magnetic>
                   <a
-                    href={`https://wa.me/${businessConfig.phoneRaw}?text=Hi%20WanderNest%20Travels,%20I'm%20interested%20in%20your%20service:%20${encodeURIComponent(service.title)}.`}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-6 rounded-full text-xs flex items-center justify-center gap-1 transition-colors"
+                    className="bg-[#00c655] hover:bg-[#00b54d] text-white font-semibold py-2.5 px-6 rounded-full text-xs flex items-center justify-center gap-1.5 shadow-sm transition-colors"
                   >
                     <MessageSquare className="h-4 w-4" />
-                    WhatsApp
+                    <span>WhatsApp Enquiry</span>
                   </a>
                 </div>
               </div>
@@ -98,19 +128,32 @@ export default function Services() {
       </section>
 
       {/* Trust guarantees banner */}
-      <section className="bg-surface-container-low py-20 px-margin-mobile md:px-margin-desktop">
+      <section className="bg-surface-container-low py-16 sm:py-20 px-4 sm:px-6 md:px-margin-desktop">
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center gap-4">
-          <ShieldCheck className="h-10 w-10 text-primary mb-2" />
-          <h2 className="font-display text-2xl font-bold text-primary">Need a Customized Travel Package?</h2>
+          <ShieldCheck className="h-10 w-10 text-primary mb-1" />
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary">
+            Need a Multi-Vehicle Fleet Combination?
+          </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-xl">
-            If you need a specific vehicle combination, multi-stop pilgrimage tours, or VIP airport security transfers, our managers can plan it immediately.
+            For mega wedding convoys, temple pilgrim groups, or multi-day corporate tours, our dispatch team in Pallikaranai, Chennai coordinates custom multi-vehicle deployments.
           </p>
-          <Link
-            href="/contact"
-            className="bg-secondary hover:bg-secondary/90 text-white font-semibold px-8 py-3 rounded-full text-xs shadow mt-2"
-          >
-            CREATE CUSTOM PLAN
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3 mt-2">
+            <Link
+              href="/contact"
+              className="bg-secondary hover:bg-secondary/90 text-white font-semibold px-8 py-3 rounded-full text-xs shadow"
+            >
+              PLAN CUSTOM ITINERARY
+            </Link>
+            <a
+              href={businessConfig.whatsappLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#00c655] hover:bg-[#00b54d] text-white font-semibold px-8 py-3 rounded-full text-xs shadow flex items-center gap-2"
+            >
+              <MessageSquare className="h-4 w-4" />
+              <span>CHAT ON WHATSAPP</span>
+            </a>
+          </div>
         </div>
       </section>
     </div>

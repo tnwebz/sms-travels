@@ -2,74 +2,119 @@ export interface ServiceItem {
   id: string;
   title: string;
   description: string;
-  icon: string; // Lucide icon name or Material Symbol name
+  icon: string;
   image: string;
   features: string[];
+  destinations?: string[];
 }
 
 export const services: ServiceItem[] = [
   {
-    id: "tour-packages",
-    title: "Holiday Tour Packages",
-    description: "All-inclusive curated holiday tours designed for absolute comfort. Includes resort booking, guided sightseeing tours, breakfast, and dedicated private vehicles from Chennai to major South Indian destinations.",
-    icon: "MapPin",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDBPJp31M0w2MLPKPzOUEzpvecvO15byCKgI_TAHwmT8c5GziNkiSNOdfeN8ULTnDlx2YqOYw8MHiEhpZx35Dg5bYCQzvr5QP4Uj37TgIT6AacHdHMOWKm8_Z1JHCtkUw-d_o2V-07r_m5wEAFScAXEqRTFAc0kC8FfBDYYx3xzOqgPu-bByu_Esf1EFAVEwJkXI9nyUc03sDSoJDbHrixGQV1sbA1ig5kQhgVR_hQqPFLDDvfJwgW3",
-    features: ["Resort Stay Included", "Doorstep Pickup & Drop", "Curated Sightseeing", "Customizable Itineraries"]
-  },
-  {
-    id: "car-rental",
-    title: "Chauffeur Car Rentals",
-    description: "Rent clean, well-maintained sedans and SUVs (Dzire, Amaze, Innova Crysta) with professional, polite drivers for your business visits, city commutes, or family getaways.",
-    icon: "Car",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAN7D5uZaXxROP-uUKFUjZNRFX5ARyZ4UyGV22iEILh0exDk4NVeERIOtx_nHBOxqoNk7QBxnYHNIb_jdCvei64c_b3J8L-7XobxUL5lcRihBYj61Z-jiMZtzJj2foZiF7WVIpkVyTwD3rfY0zveAcoLvCpfHdYWcMw3Z1fdE688yi7-2S78Z9bd4eIlb6-xWQlg22GPF06RxN2oa1L2vOw62F8q-_Q18l90HHStFYqKQqNIUhyV6Cc",
-    features: ["Polite English/Tamil Drivers", "GPS & Audio Systems", "Flexible Hour Blocks", "Zero Hidden Charges"]
-  },
-  {
-    id: "tempo-traveller",
-    title: "Tempo Traveller Rentals",
-    description: "Perfect for group travel, family gatherings, and pilgrimages. Rent spacious 12-seater, 14-seater, or premium Force Urbania vans equipped with pushback seats and flat-screen TVs.",
+    id: "family-tours",
+    title: "Family Tours",
+    description: "Comfortable, safe, and stress-free holiday road trips designed for parents, kids, and elders. Choose from AC sedans, Innova Crystas, or spacious Tempo Travellers.",
     icon: "Users",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAfkeoRFQaxlGpSp3WRhMJP3hTJZcQr8Alu7sDexUxmWk47PgMm6uCgqjfohh7lwNUQZTnCaqwfdSNOafHpIbvFrJLjo9X77kafCLGMgO7f6qwb5Srkfi2Xm061eEAhttWZ67alB6xLlnFQeW8m6Lvr_jmov5pTI3v7ux0ZZL18KeBCW8gC5_8l9GdSlTZAM_K3s0aadA4XmzX60HgIyt6MriZiRvR7LjPPdWrvChk7Qu_C4BnsaryL",
-    features: ["Pushback Luxury Seats", "LED TV & Audio Systems", "Spacious Luggage Carriers", "Comfortable Suspension"]
-  },
-  {
-    id: "bus-rental",
-    title: "Tourist Bus Rentals",
-    description: "Coordinate large events, school/college excursions, or corporate conferences with our fleet of 21-seater mini-buses and 40-seater luxury coaches featuring expert driving crews.",
-    icon: "Bus",
-    image: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80",
-    features: ["Air Suspension Coaches", "PA Microphone System", "Experienced Bus Drivers", "Large Cargo Under-bays"]
-  },
-  {
-    id: "airport-transfers",
-    title: "Airport Pickups & Drops",
-    description: "Ensure stress-free airport connections. Punctual, pre-booked pickups and drops from Chennai International Airport (MAA) to any destination in the city or surrounding districts.",
-    icon: "PlaneTakeoff",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAqMhTLGJHuzyZEfL98n55D8XSI8L6k7z7UVOAUYv_H1HLZTfbj0SiQsGOfmx5Qu5PW8zbFgk5Zz1yv6zosm8EGNIZVwGVv5E56keLINKgnrS2J-pZIjdRBbhSckgDKzxyUmE9F-jEbYXu2gdEHntIZf4NUK8a_wkHnvodGpl5pNNXVFkXMEOyLPfUr5dHKFKUVR19gUsuFtZ_6ozERe6V_raWJ44ZAYk7ZMeOeJB7I1_iTKKLuTQCe",
-    features: ["Flight Delay Tracking", "Driver Page Board Welcome", "Luggage Assistance", "24/7 Availability"]
-  },
-  {
-    id: "outstation-travel",
-    title: "Outstation Travel & Tours",
-    description: "Plan custom outstation road trips from Chennai to Pondicherry, Madurai, Tirupati, Bangalore, or Mysore with flexible multi-day options and flat-rate driver beta packages.",
-    icon: "Compass",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDhABxPL40PmI6oLg8XaGJmwts2aD2HeiW3Z8StSEaYizHAVSYL2gOZ7Y33tVhDNFip0CSbg_fGvh3cHoHCea_YWTSLEzEGu5-EIjIPfGfE8mvUstR8e7HBlg0Ryb_mHEV-sX20SY9ZaCqfou36bFl1PPsp0FLewV3akNT7kVj1MypPXGOsvFHX7ClqVPn8F9vD_Ib-Q_2BxGXZ2LIkZZHw_D3BUHrPxOzCuOGcy4MAKH5qeHN5nLQV",
-    features: ["Interstate Permits Handled", "Round-trip or One-way", "Reliable Highway Drivers", "Anytime Rest Stops"]
+    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=800&q=80",
+    features: ["Child & Senior Friendly Chauffeurs", "Custom Flexible Halt Stops", "Doorstep Pickup & Drop", "Spacious AC Interiors"],
+    destinations: ["Ooty", "Kodaikanal", "Munnar", "Yercaud", "Mysore"]
   },
   {
     id: "wedding-transportation",
-    title: "Wedding Transportation",
-    description: "Provide premium logistics for your special day. Luxury cars for the bride & groom, and spacious vans/buses to shuttle your guests comfortably to and from the marriage hall.",
+    title: "Wedding & Reception Transportation",
+    description: "Flawless guest convoy logistics for marriages, betrothals, and receptions. Luxury cars for the couple and fleets of 20 to 54-seater buses to transport wedding parties punctually.",
     icon: "Heart",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBLG_MZdDpd8RZO3r-Snj0BCERbvClgofBtjD1Gow9EpK09EMXK7cKVBx3GEsqsoOOTECHxNxlcpfsQoXC98yVwTUCXx24xRVr_xQjVok3C_yN6nvl1F2kwI3wB4Dhi2yieFXmZ1_3j6eng_djqY5pQ4UW7hIWIJihnc0qKnkBeCgK_2x3fSxD2BMcAmTL1JzJNty3sL8_zTTJOu3Oyj8ntvcWIly08IE70IP3yDxBKuauXchgTJyyf",
-    features: ["Luxury Car Decors Option", "Dedicated Fleet Coordinator", "Punctual Guest Shuttles", "Flexible Event Hours"]
+    image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
+    features: ["Luxury Car Options", "Convoys of 20 to 54-Seater Buses", "Dedicated Coordinator Support", "Punctual Mandapam Shuttles"],
+    destinations: ["Chennai Halls", "Mahabalipuram Resorts", "Pondicherry", "Coimbatore"]
   },
   {
-    id: "custom-trip-planning",
-    title: "Custom Trip Planning",
-    description: "Don't fit into our standard boxes? Tell us your dates, group size, and budget, and our expert travel coordinators will design a customized itinerary tailored specifically for you.",
-    icon: "CalendarRange",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuANqXSV35krvyaOoSc6Wsa0xmt-A9bGLlFG_cY5A5xRwfF3mtXtsnEB42wcQIsQ9s6tq6FEdu_rbcoj9IE_ZSG5MCs10QgDHC6MN5pODS4R8lsUcg0PWxGtwieY48td37ZG3_hBdV7iV3RMHNjbGKOI-ysgKbiQziYrnDDRyjuSiZX0WWwVuUo7WRuJyitq4Pht8BIgPuqbUIPJK9Vm9PuLEFwZfWUsB1yhkhrKPNXV5tTvlaEN4jmR",
-    features: ["Dedicated Tour Planner", "Flexible Budgeting Options", "Handpicked Hotels & Routes", "24/7 On-Trip Support"]
+    id: "sabarimala-yatra",
+    title: "Sabarimala Yatra",
+    description: "Dedicated spiritual pilgrimage charters for Swami Ayyappan devotees. Buses and Tempo Travellers equipped with large Irumudi luggage storage and experienced ghat-road drivers.",
+    icon: "Award",
+    image: "/assets/Thanjavur-Image.jpg",
+    features: ["Dedicated Irumudi Storage", "Audio System for Devotional Songs", "Ghat Road Driving Experts", "Kerala Interstate Permits Handled"],
+    destinations: ["Sabarimala", "Erumeli", "Pamba", "Guruvayur", "Chottanikkara"]
+  },
+  {
+    id: "temple-devotional-tours",
+    title: "Temple & Devotional Tours",
+    description: "Reverent and timely temple circuit packages covering South India's historic shrines, Divya Desams, and Navagraha temples with senior-citizen assistance.",
+    icon: "MapPin",
+    image: "/assets/1-meenakshi-amman-temple-madurai-tamil-nadu-attr-hero.jpg",
+    features: ["Navagraha Circuit Route Plans", "Early Morning Darshan Drops", "Comfortable Footwear & Halt Stops", "Luggage Safety Guarantee"],
+    destinations: ["Tirupati", "Madurai", "Rameswaram", "Kumbakonam", "Thanjavur", "Palani"]
+  },
+  {
+    id: "hill-station-tours",
+    title: "Hill Station Tours",
+    description: "Breathtaking mountain holidays to South India's misty peaks. Smooth, steady hill climbing with verified drivers trained on hairpin bends and mountain mist.",
+    icon: "Compass",
+    image: "/assets/yeskay1211-hills-2836301.jpg",
+    features: ["Hairpin Bend Experienced Drivers", "Strong Engine Climbing Fleet", "Panoramic Sightseeing Stops", "Warm Blanket Storage"],
+    destinations: ["Ooty", "Kodaikanal", "Munnar", "Wayanad", "Valparai", "Coorg"]
+  },
+  {
+    id: "corporate-tours",
+    title: "Corporate Tours",
+    description: "High-end corporate retreats, annual team outings, leadership getaways, and conference delegate transfers with clean luxury coaches and professional billing.",
+    icon: "Briefcase",
+    image: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80",
+    features: ["Transparent Corporate Invoicing", "WiFi & USB Charging Coaches", "Strict On-Time Schedule", "Multi-Vehicle Deployments"],
+    destinations: ["Pondicherry", "Yelagiri", "Bangalore", "Mahabalipuram", "Kabini"]
+  },
+  {
+    id: "school-college-trips",
+    title: "School & College Trips",
+    description: "Safe, disciplined, and fun educational tours and industrial visits (IV) for schools, colleges, and university departments with verified drivers and speed governors.",
+    icon: "GraduationCap",
+    image: "/images/fleet/luxury-bus-2.jpg",
+    features: ["Speed Governor Fitted Fleet", "Certified Drivers with Background Checks", "Optional DJ & Music Sound Buses", "Emergency First Aid on Board"],
+    destinations: ["ISRO Sriharikota", "Bangalore Tech Parks", "Cochin", "Hyderabad", "Goa"]
+  },
+  {
+    id: "group-friends-trips",
+    title: "Group & Friends Trips",
+    description: "Exciting road trips with your best friends. Enjoy DJ lighting, powerful subwoofers, and pushback seats in our party coaches and Tempo Travellers.",
+    icon: "Users2",
+    image: "/images/fleet/dj-bus.jpg",
+    features: ["DJ Lights & Atmos Sound Option", "Pushback Group Seating", "Flexible Night-Travel Schedules", "Spacious Camping Luggage Bay"],
+    destinations: ["Goa", "Chikmagalur", "Wayanad", "Dandeli", "Gokarna", "Pondicherry"]
+  },
+  {
+    id: "outstation-tours",
+    title: "Outstation Tours",
+    description: "Seamless long-distance travel from Chennai to anywhere across Tamil Nadu, Kerala, Karnataka, and Andhra Pradesh with verified interstate tax and permit handling.",
+    icon: "Car",
+    image: "/assets/128929-water-body_of_water-water_resources-watercourse-nature-3840x2160.jpg",
+    features: ["Interstate Permits Pre-Arranged", "Round-Trip & Multi-Day Flexibility", "Rest Stop Freedom", "Fixed Driver Allowance Options"],
+    destinations: ["Kerala", "Karnataka", "Andhra Pradesh", "Tamil Nadu Pan-State"]
+  },
+  {
+    id: "airport-pickup-drop",
+    title: "Airport Pickup & Drop",
+    description: "Punctual 24/7 airport transfers to and from Chennai International Airport (MAA). Real-time flight tracking ensures your chauffeur is waiting right on time.",
+    icon: "PlaneTakeoff",
+    image: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=800&q=80",
+    features: ["Flight Tracking & Zero Delay Waiting", "Clean Sanitized Cabins", "Luggage Loading Support", "24/7 Day & Night Operations"],
+    destinations: ["Chennai Airport (MAA)", "Bangalore Airport", "Tirupati Airport", "Madurai Airport"]
+  },
+  {
+    id: "corporate-staff-transportation",
+    title: "Corporate Staff Transportation",
+    description: "Dedicated daily and shift employee commute services for IT parks, manufacturing hubs, and corporate offices in and around OMR, Guindy, Ambattur, and Sriperumbudur.",
+    icon: "Clock",
+    image: "/images/fleet/tempo-traveller-3.jpg",
+    features: ["Shift Timing Punctuality", "GPS Tracked Vehicles", "Monthly Service Contracts", "Clean Sanitized Daily Fleet"],
+    destinations: ["OMR IT Corridor", "Sriperumbudur Industrial Hub", "Ambattur", "Guindy"]
+  },
+  {
+    id: "vacation-holiday-trips",
+    title: "Vacation & Holiday Trips",
+    description: "Tailor-made vacation travel solutions across South India's scenic coastlines, forest reserves, tea estates, and heritage towns at direct indicative tariffs.",
+    icon: "Sparkles",
+    image: "/assets/photo-1501785888041-af3ef285b470.avif",
+    features: ["Custom Sightseeing Stopovers", "Choice of Vehicle Size & AC", "Local Driver Regional Knowledge", "Transparent Tariff Breakdown"],
+    destinations: ["Munnar", "Wayanad", "Ooty", "Kodaikanal", "Kanyakumari", "Rameshwaram"]
   }
 ];

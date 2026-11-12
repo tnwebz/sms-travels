@@ -151,51 +151,52 @@ export default function Packages() {
             </div>
           </div>
 
-          {/* Package Grid */}
+          {/* Package Grid - 2 columns on mobile (left & right per screen) matching Image 2 reference */}
           <div className="lg:col-span-3">
             <motion.div
               key={`${activeType}-${activeDuration}-${activeBudget}`}
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6"
             >
               {filteredPackages.map((pkg) => (
                 <motion.div
                   key={pkg.id}
                   variants={itemVariants}
-                  className="glass-card-light rounded-2xl overflow-hidden hover-lift flex flex-col justify-between group border border-white/50"
+                  className="glass-card-light rounded-xl sm:rounded-2xl overflow-hidden hover-lift flex flex-col justify-between group border border-white/60 shadow-md sm:shadow-lg"
                 >
-                  <div className="relative h-44 w-full overflow-hidden bg-zinc-100">
+                  <div className="relative h-28 sm:h-44 w-full overflow-hidden bg-zinc-100">
                     <img
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      src={pkg.itinerary[0].image || pkg.gallery[0]}
+                      src={pkg.itinerary[0]?.image || pkg.gallery[0]}
                       alt={pkg.name}
+                      loading="lazy"
                     />
-                    <div className="absolute bottom-3 left-3 bg-secondary text-white px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm">
-                      From ₹{pkg.startingPrice.toLocaleString()}
+                    <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 bg-secondary text-white px-2 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full text-[10px] sm:text-xs font-bold shadow-sm">
+                      ₹{pkg.startingPrice.toLocaleString()}
                     </div>
-                    <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-primary px-3 py-1 rounded-full text-xs font-bold">
+                    <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-white/95 backdrop-blur-sm text-primary px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-xs font-bold shadow-xs">
                       {pkg.duration}
                     </div>
                   </div>
 
-                  <div className="p-4 flex-grow flex flex-col justify-between">
+                  <div className="p-2.5 sm:p-4 flex-grow flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-display font-bold text-base text-on-background line-clamp-1">{pkg.name}</h3>
-                        <div className="flex items-center gap-0.5 text-amber-500 text-xs font-bold">
-                          <Star className="h-3 w-3 fill-amber-500" />
-                          {pkg.rating}
+                      <div className="flex items-center justify-between mb-1 sm:mb-2">
+                        <h3 className="font-display font-bold text-xs sm:text-base text-on-background line-clamp-1">{pkg.name}</h3>
+                        <div className="flex items-center gap-0.5 text-amber-500 text-[10px] sm:text-xs font-bold shrink-0">
+                          <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-amber-500" />
+                          <span>{pkg.rating}</span>
                         </div>
                       </div>
-                      <p className="text-xs text-on-surface-variant line-clamp-2 leading-relaxed mb-4">
+                      <p className="text-[11px] sm:text-xs text-on-surface-variant line-clamp-2 leading-relaxed mb-2 sm:mb-4">
                         {pkg.summary}
                       </p>
                     </div>
 
                     <div>
-                      <ul className="text-[10px] text-on-surface-variant flex flex-col gap-1.5 border-t border-surface-container/40 pt-3 mb-4">
+                      <ul className="hidden sm:flex text-[10px] text-on-surface-variant flex-col gap-1.5 border-t border-surface-container/40 pt-3 mb-4">
                         {pkg.inclusions.slice(0, 3).map((inc, i) => (
                           <li key={i} className="flex items-start gap-1">
                             <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
@@ -206,10 +207,10 @@ export default function Packages() {
 
                       <Link
                         href={`/packages/${pkg.id}`}
-                        className="w-full bg-secondary hover:bg-secondary/90 text-white text-center py-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all duration-300"
+                        className="w-full bg-secondary hover:bg-secondary/90 text-white text-center py-1.5 sm:py-2 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition-all duration-300 shadow-xs"
                       >
-                        VIEW DETAILS
-                        <ArrowRight className="h-3.5 w-3.5" />
+                        <span>VIEW</span>
+                        <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </Link>
                     </div>
                   </div>

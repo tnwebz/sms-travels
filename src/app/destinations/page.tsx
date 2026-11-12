@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, ArrowRight, Compass } from "lucide-react";
 import { destinations } from "@/data/destinations";
 import ParallaxHeader from "@/components/ParallaxHeader";
+import { Destination3DCarousel } from "@/components/ui/Destination3DCarousel";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -75,42 +76,51 @@ export default function Destinations() {
           ))}
         </div>
 
-        {/* Catalog list */}
+        {/* Mobile View: 3D Perspective Carousel */}
+        <div className="block md:hidden mb-10">
+          <div className="text-center mb-2">
+            <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">Swipe & Explore</span>
+          </div>
+          <Destination3DCarousel destinations={filteredDestinations} />
+        </div>
+
+        {/* 2 columns on mobile, 4 columns on desktop/tablet matching Image 2 reference */}
         <motion.div
           key={activeCategory}
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6"
         >
           {filteredDestinations.map((dest) => (
             <motion.div
               key={dest.id}
               variants={itemVariants}
-              className="glass-card-light rounded-2xl overflow-hidden hover-lift flex flex-col justify-between group border border-white/50"
+              className="glass-card-light rounded-xl sm:rounded-2xl overflow-hidden hover-lift flex flex-col justify-between group border border-white/60 shadow-md sm:shadow-lg"
             >
-              <div className="relative h-48 w-full overflow-hidden">
+              <div className="relative h-28 sm:h-48 w-full overflow-hidden bg-slate-100">
                 <img
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   src={dest.image}
                   alt={dest.name}
+                  loading="lazy"
                 />
-                <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-primary px-3 py-1 rounded-full text-xs font-bold">
+                <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-white/95 backdrop-blur-sm text-primary px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-xs font-bold shadow-xs">
                   {dest.duration}
                 </div>
               </div>
 
-              <div className="p-5 flex-grow flex flex-col justify-between">
+              <div className="p-2.5 sm:p-5 flex-grow flex flex-col justify-between">
                 <div>
-                  <h3 className="font-display font-bold text-xl text-on-background mb-1">{dest.name}</h3>
-                  <p className="text-xs text-primary font-semibold italic mb-3">{dest.tagline}</p>
-                  <p className="text-xs text-on-surface-variant line-clamp-3 leading-relaxed mb-4">
+                  <h3 className="font-display font-bold text-xs sm:text-xl text-on-background mb-0.5 sm:mb-1 line-clamp-1">{dest.name}</h3>
+                  <p className="text-[10px] sm:text-xs text-primary font-semibold italic mb-1.5 sm:mb-3 line-clamp-1">{dest.tagline}</p>
+                  <p className="text-[11px] sm:text-xs text-on-surface-variant line-clamp-2 sm:line-clamp-3 leading-relaxed mb-2 sm:mb-4">
                     {dest.overview}
                   </p>
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap gap-1.5 mb-4">
+                  <div className="hidden sm:flex flex-wrap gap-1.5 mb-4">
                     {dest.bestFor.map((b, i) => (
                       <span key={i} className="bg-primary/5 text-primary text-[10px] font-bold px-2.5 py-0.5 rounded-full">
                         {b}
@@ -119,10 +129,10 @@ export default function Destinations() {
                   </div>
                   <Link
                     href={`/destinations/${dest.id}`}
-                    className="w-full bg-primary/5 hover:bg-primary hover:text-white text-primary text-center py-2 rounded-full font-bold text-xs flex items-center justify-center gap-1.5 transition-all duration-300"
+                    className="w-full bg-primary/5 hover:bg-primary hover:text-white text-primary text-center py-1.5 sm:py-2 rounded-full font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition-all duration-300"
                   >
-                    EXPLORE DETAILS
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <span>EXPLORE</span>
+                    <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                   </Link>
                 </div>
               </div>

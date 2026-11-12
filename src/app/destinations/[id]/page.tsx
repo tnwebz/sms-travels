@@ -27,8 +27,8 @@ export default async function DestinationDetail({ params }: DestinationPageProps
   // Recommend fleet categories suited for this destination
   // E.g., hill stations demand SUV/Tempo Traveller, beach routes can use Sedans
   const recommendedVehicles = id === "ooty" || id === "kodaikanal" || id === "yercaud"
-    ? vehicles.filter(v => v.category === "SUV" || v.category === "Tempo Traveller" || v.category === "Van")
-    : vehicles.filter(v => v.category === "Sedan" || v.category === "SUV" || v.category === "Luxury");
+    ? vehicles.filter(v => v.category === "Tempo Travellers" || v.category === "Premium Cars & SUVs")
+    : vehicles.filter(v => v.category === "Premium Cars & SUVs" || v.category === "Mini & Mid-Size Coaches" || v.specialLuxury);
 
   return (
     <div className="pt-20 min-h-screen">

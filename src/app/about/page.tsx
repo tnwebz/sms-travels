@@ -39,8 +39,8 @@ export default function About() {
         imageSrc="https://lh3.googleusercontent.com/aida-public/AB6AXuDBPJp31M0w2MLPKPzOUEzpvecvO15byCKgI_TAHwmT8c5GziNkiSNOdfeN8ULTnDlx2YqOYw8MHiEhpZx35Dg5bYCQzvr5QP4Uj37TgIT6AacHdHMOWKm8_Z1JHCtkUw-d_o2V-07r_m5wEAFScAXEqRTFAc0kC8FfBDYYx3xzOqgPu-bByu_Esf1EFAVEwJkXI9nyUc03sDSoJDbHrixGQV1sbA1ig5kQhgVR_hQqPFLDDvfJwgW3"
         imageAlt="Scenic view of Ooty hill station"
         category="Our Story"
-        title="About WanderNest Travels"
-        description="&quot;Plan the trip. We'll handle the journey.&quot; Chennai's leading premium travel agency providing memorable tour packages and reliable vehicle rentals."
+        title="About SMS Tours and Travels"
+        description="&quot;Plan the trip. We'll handle the journey.&quot; Pallikaranai, Chennai's premier travel agency providing luxury tour packages and a 39+ vehicle fleet."
       />
 
       {/* Story & Philosophy */}
@@ -48,12 +48,12 @@ export default function About() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}>
             <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">How We Started</span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-4 sm:mb-6">Redefining Highway and Hill Station Tourism</h2>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-4 sm:mb-6">Trusted Travel & Fleet Solutions Across South India</h2>
             <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-3 sm:mb-4">
-              WanderNest Travels was founded in Chennai with a single objective: to eliminate the stress of local and outstation travel. We observed that travelers frequently struggled with unhygienic vehicles, unprofessional drivers, and opaque pricing.
+              SMS Tours and Travels was established in Pallikaranai, Chennai, with a dedicated mission: to deliver safe, transparent, and luxury travel experiences for families, corporate teams, colleges, and pilgrimage groups.
             </p>
             <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed mb-6">
-              Today, we provide a unified service combining premium pre-screened hotels, expert local sightseeing itineraries, and our own well-maintained fleet of sedans, SUVs, Tempo Travellers, and buses. Whether it is a honeymoon in Kodaikanal, a family getaway to Ooty, a pilgrimage to Madurai, or an airport drop, we handle every detail with premium precision.
+              Today, we operate a diverse fleet of 39 independently managed vehicles spanning 54-seat luxury pushback coaches, DJ sound buses, 20–30 seat Eicher mini coaches, 13–17 seat Tempo Travellers, and premium SUVs like the Toyota Innova Crysta. Whether heading to Ooty, Munnar, Sabarimala, or corporate outstations, our seasoned drivers and transparent pricing ensure complete peace of mind.
             </p>
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs sm:text-sm text-on-surface font-semibold">
@@ -90,7 +90,7 @@ export default function About() {
       <section className="bg-surface-container-low py-12 sm:py-20 px-4 sm:px-6 md:px-margin-desktop">
         <div className="max-w-7xl mx-auto text-center">
           <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">Our Reach</span>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-8 sm:mb-12">WanderNest in Numbers</h2>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary mb-8 sm:mb-12">SMS Tours & Travels in Numbers</h2>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
             {[

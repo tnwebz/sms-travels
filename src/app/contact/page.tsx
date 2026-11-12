@@ -11,6 +11,11 @@ import {
   Send,
   MessageSquare,
   ShieldCheck,
+  Calendar,
+  Users,
+  Search,
+  Car,
+  User,
 } from "lucide-react";
 import { businessConfig } from "@/data/config";
 import { destinations } from "@/data/destinations";
@@ -35,6 +40,20 @@ export default function Contact() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSuccess(true);
+    let text = `Hello ${businessConfig.name}!\n\n`;
+    text += `*New Quote Request:*\n`;
+    text += `*Name:* ${name}\n`;
+    text += `*Phone:* ${phone}\n`;
+    if (whatsapp) text += `*WhatsApp:* ${whatsapp}\n`;
+    text += `*From:* ${from} -> *To:* ${to}\n`;
+    text += `*Travel Date:* ${date}\n`;
+    text += `*Travellers:* ${travellers}\n`;
+    if (preference) text += `*Vehicle / Package Preference:* ${preference}\n`;
+    if (message) text += `*Notes:* ${message}\n`;
+    const encoded = encodeURIComponent(text);
+    setTimeout(() => {
+      window.open(`https://wa.me/${businessConfig.phoneRaw}?text=${encoded}`, "_blank");
+    }, 300);
   };
 
   return (
@@ -142,8 +161,8 @@ export default function Contact() {
           </div>
         </div>
 
-        {/* Right Column: Contact form / success screen */}
-        <div className="lg:col-span-7 glass-card-light rounded-3xl p-8 md:p-10 shadow-2xl flex flex-col justify-center border border-white/70 relative z-10">
+        {/* Right Column: Contact form / success screen matching Quote UI */}
+        <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 md:p-10 shadow-xl border border-slate-100 relative z-10">
           <AnimatePresence mode="wait">
             {!success ? (
               <motion.form
@@ -152,143 +171,174 @@ export default function Contact() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col gap-5 text-xs sm:text-sm"
+                className="flex flex-col gap-4 text-xs sm:text-sm"
               >
-                <h3 className="font-display font-bold text-2xl text-primary border-b border-surface-container/60 pb-4 mb-2">
-                  Request a Free Quote
-                </h3>
+                <div className="border-b border-surface-container/60 pb-3 mb-1">
+                  <span className="text-[10px] font-bold text-secondary uppercase tracking-wider block mb-1">
+                    Direct WhatsApp Quote
+                  </span>
+                  <h3 className="font-display font-bold text-2xl text-primary">
+                    Get in Touch
+                  </h3>
+                  <p className="text-xs text-on-surface-variant mt-1">
+                    Select your travel details below for instant tariff calculations and vehicle reservation.
+                  </p>
+                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {/* Row 1: FROM & DESTINATION */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">FULL NAME</label>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-primary" />
+                      FROM
+                    </label>
+                    <input
+                      type="text"
+                      value={from}
+                      onChange={(e) => setFrom(e.target.value)}
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs"
+                      placeholder="e.g. Chennai"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-primary" />
+                      DESTINATION
+                    </label>
+                    <select
+                      value={to}
+                      onChange={(e) => setTo(e.target.value)}
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs cursor-pointer"
+                      required
+                    >
+                      <option value="" disabled>Select Destination</option>
+                      {destinations.map((d) => (
+                        <option key={d.id} value={d.name}>{d.name}</option>
+                      ))}
+                      <option value="Sabarimala">Sabarimala Pilgrimage</option>
+                      <option value="Other / Custom Route">Other / Custom Route</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Row 2: TRAVEL DATE & TRAVELLERS */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5 text-primary" />
+                      TRAVEL DATE
+                    </label>
+                    <input
+                      type="date"
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs cursor-pointer"
+                      required
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <Users className="h-3.5 w-3.5 text-primary" />
+                      TRAVELLERS
+                    </label>
+                    <select
+                      value={travellers}
+                      onChange={(e) => setTravellers(e.target.value)}
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs cursor-pointer"
+                    >
+                      <option value="1">1 Person</option>
+                      <option value="2">2 People</option>
+                      <option value="3-5">3 - 5 People</option>
+                      <option value="6-9">6 - 9 People</option>
+                      <option value="10-15">10 - 15 People (Tempo)</option>
+                      <option value="16-25">16 - 25 People (Mini Coach)</option>
+                      <option value="40-54">40 - 54 People (Large Coach)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Row 3: FULL NAME & PHONE NUMBER */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5 text-primary" />
+                      FULL NAME
+                    </label>
                     <input
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm"
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs"
                       placeholder="e.g. Anand Sharma"
                       required
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">PHONE NUMBER</label>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                      <Phone className="h-3.5 w-3.5 text-primary" />
+                      PHONE / WHATSAPP NUMBER
+                    </label>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm"
+                      className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs"
                       placeholder="10-digit Mobile number"
                       required
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">WHATSAPP NUMBER (OPTIONAL)</label>
-                    <input
-                      type="tel"
-                      value={whatsapp}
-                      onChange={(e) => setWhatsapp(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm"
-                      placeholder="WhatsApp number"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">FROM CITY</label>
-                    <input
-                      type="text"
-                      value={from}
-                      onChange={(e) => setFrom(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">DESTINATION</label>
-                    <select
-                      value={to}
-                      onChange={(e) => setTo(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm cursor-pointer"
-                      required
-                    >
-                      <option value="" disabled>Where to?</option>
-                      {destinations.map((d) => (
-                        <option key={d.id} value={d.name}>{d.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">TRAVEL DATE</label>
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm cursor-pointer"
-                      required
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">TRAVELLERS COUNT</label>
-                    <select
-                      value={travellers}
-                      onChange={(e) => setTravellers(e.target.value)}
-                      className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm cursor-pointer"
-                    >
-                      <option value="1">1 Pax</option>
-                      <option value="2">2 Pax</option>
-                      <option value="3-5">3-5 Pax</option>
-                      <option value="6-9">6-9 Pax</option>
-                      <option value="10+">10+ Group</option>
-                    </select>
-                  </div>
-                </div>
-
+                {/* Row 4: VEHICLE / SERVICE PREFERENCE */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">CHOICE OF VEHICLE / PACKAGE OPTION</label>
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1.5">
+                    <Car className="h-3.5 w-3.5 text-primary" />
+                    VEHICLE PREFERENCE (OPTIONAL)
+                  </label>
                   <select
                     value={preference}
                     onChange={(e) => setPreference(e.target.value)}
-                    className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm cursor-pointer"
+                    className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs cursor-pointer"
                   >
-                    <option value="">Select Option (Optional)</option>
-                    <optgroup label="Tour Packages">
-                      <option value="Ooty Escape">Ooty Escape Package</option>
-                      <option value="Kodaikanal Getaway">Kodaikanal Getaway Package</option>
-                      <option value="Pondicherry Weekend">Pondicherry Weekend Package</option>
-                      <option value="Madurai Temple Trail">Madurai Temple Trail Package</option>
-                    </optgroup>
-                    <optgroup label="Vehicle Rentals">
-                      {vehicles.map((v) => (
-                        <option key={v.id} value={v.name}>{v.name} ({v.category})</option>
-                      ))}
+                    <option value="">Any Suitable Vehicle</option>
+                    <optgroup label="Popular Vehicle Models">
+                      <option value="Toyota Innova Crysta (AC)">Toyota Innova Crysta (₹20/km)</option>
+                      <option value="Toyota Innova (AC)">Toyota Innova (₹18/km)</option>
+                      <option value="Kia Carnival Luxury">Kia Carnival (Quote on request)</option>
+                      <option value="13+1 Tempo Traveller (AC)">13+1 Tempo Traveller (₹27/km)</option>
+                      <option value="14+1 Tempo Traveller (AC)">14+1 Tempo Traveller (₹23/km)</option>
+                      <option value="17+1 Tempo Traveller (AC)">17+1 Tempo Traveller (₹23/km)</option>
+                      <option value="20-Seat Eicher Mini Coach">20-Seat Eicher Coach (₹25–₹29/km)</option>
+                      <option value="54-Seat Luxury Pushback Bus">54-Seat Luxury Pushback Coach</option>
+                      <option value="54-Seat DJ Sound Bus">54-Seat Tour Bus with DJ & Sound</option>
+                      <option value="55-Seat BharatBenz AC Coach">55-Seat BharatBenz Coach (₹16,000/day)</option>
                     </optgroup>
                   </select>
                 </div>
 
+                {/* Row 5: MESSAGE / NOTES */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="font-bold text-primary/80 tracking-wider text-[10px] uppercase">MESSAGE / CUSTOM REQUESTS</label>
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide">
+                    ADDITIONAL NOTES (OPTIONAL)
+                  </label>
                   <textarea
-                    rows={4}
+                    rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    className="bg-white/80 border border-outline-variant/40 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-on-background font-semibold text-xs transition-all duration-200 shadow-sm resize-none"
-                    placeholder="Tell us about special hotel requirements, flight pick-up timings, or driver route stops..."
+                    className="bg-white border border-slate-200 rounded-xl px-4 py-3 outline-none focus:border-secondary focus:ring-2 focus:ring-secondary/15 text-slate-900 font-semibold text-xs sm:text-sm transition-all duration-200 shadow-2xs resize-none"
+                    placeholder="Specific pickup time, multi-day itinerary, or special requests..."
                   />
                 </div>
 
-                <Magnetic className="w-full inline-block">
-                  <button
-                    type="submit"
-                    className="w-full bg-secondary hover:bg-secondary/95 text-white py-3 rounded-full font-semibold shadow-md transition-all duration-200 hover-glow flex items-center justify-center gap-2 cursor-pointer text-sm h-[45px] mt-2"
-                  >
-                    <Send className="h-4 w-4" />
-                    SEND ENQUIRY
-                  </button>
-                </Magnetic>
+                {/* Orange GET A QUOTE button matching Image 1 */}
+                <button
+                  type="submit"
+                  className="w-full bg-[#ff5b00] hover:bg-[#e04f00] active:scale-[0.99] text-white font-bold py-3.5 px-8 rounded-full shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm uppercase tracking-wider cursor-pointer mt-2"
+                >
+                  <Search className="h-4 w-4 stroke-[2.5]" />
+                  <span>GET A QUOTE</span>
+                </button>
               </motion.form>
             ) : (
               <motion.div
@@ -300,24 +350,16 @@ export default function Contact() {
                 <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 mb-2">
                   <Check className="h-8 w-8 stroke-[3]" />
                 </div>
-                <h3 className="font-display font-bold text-2xl">Enquiry Received!</h3>
+                <h3 className="font-display font-bold text-2xl">Opening WhatsApp...</h3>
                 <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed max-w-sm">
-                  Thank you! Our travel team will contact you shortly. We will coordinate details over phone call or WhatsApp to confirm your vehicle reservations and tour options.
+                  Thank you! Your quote request details have been transferred to WhatsApp. Send the pre-filled message to chat directly with our dispatch team.
                 </p>
                 <button
-                  onClick={() => {
-                    setName("");
-                    setPhone("");
-                    setWhatsapp("");
-                    setTo("");
-                    setDate("");
-                    setPreference("");
-                    setMessage("");
-                    setSuccess(false);
-                  }}
-                  className="mt-4 text-xs font-bold text-secondary hover:underline"
+                  type="button"
+                  onClick={() => setSuccess(false)}
+                  className="mt-3 text-xs font-semibold text-secondary hover:underline cursor-pointer"
                 >
-                  Submit Another Request
+                  Submit another enquiry
                 </button>
               </motion.div>
             )}
@@ -340,7 +382,7 @@ export default function Contact() {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             className="w-full h-full"
-            title="WanderNest Travels Chennai Map"
+            title="SMS Tours and Travels Pallikaranai Chennai Map"
           ></iframe>
         </div>
       </section>
