@@ -9,6 +9,7 @@ import {
   Users,
   MapPin,
   ArrowRight,
+  ArrowUpRight,
   Star,
   Car,
   Check,
@@ -25,13 +26,27 @@ import {
   TrendingUp,
   X,
   Compass,
+  Camera,
+  Plus,
+  Trash2,
+  Settings,
 } from "lucide-react";
 
+// Context & Admin Modals
+import { useAdmin } from "@/context/AdminContext";
+import ImageUploadModal from "@/components/admin/ImageUploadModal";
+import AddServiceModal from "@/components/admin/AddServiceModal";
+import AddDestinationModal from "@/components/admin/AddDestinationModal";
+import ManageDestinationsModal from "@/components/admin/ManageDestinationsModal";
+import AddCategoryModal from "@/components/admin/AddCategoryModal";
+import AddVehicleModal from "@/components/admin/AddVehicleModal";
+import AddPackageModal from "@/components/admin/AddPackageModal";
+
 // Data imports
-import { destinations } from "@/data/destinations";
-import { packages } from "@/data/packages";
-import { vehicles } from "@/data/vehicles";
-import { services } from "@/data/services";
+import { destinations as staticDestinations } from "@/data/destinations";
+import { packages as staticPackages } from "@/data/packages";
+import { vehicles as staticVehicles } from "@/data/vehicles";
+import { services as staticServices } from "@/data/services";
 import { businessConfig } from "@/data/config";
 import Magnetic from "@/components/Magnetic";
 import ContactGlassSection from "@/components/ContactGlassSection";
@@ -40,20 +55,49 @@ import { Package3DCarousel } from "@/components/ui/Package3DCarousel";
 import { Package3DDesktopCarousel } from "@/components/ui/Package3DDesktopCarousel";
 
 export default function Home() {
+  const {
+    isAdmin,
+    services,
+    updateServiceImage,
+    deleteServiceBox,
+    destinations,
+    updateDestinationImage,
+    deleteDestination,
+    fleetCategories,
+    vehicles,
+    deleteVehicle,
+    updateVehicle,
+    packages,
+    deletePackage,
+  } = useAdmin();
+
+  // In-place admin modal states
+  const [isAddServiceOpen, setIsAddServiceOpen] = useState(false);
+  const [serviceImageModalIndex, setServiceImageModalIndex] = useState<number | null>(null);
+
+  const [isAddDestOpen, setIsAddDestOpen] = useState(false);
+  const [isManageDestOpen, setIsManageDestOpen] = useState(false);
+
+  const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
+  const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
+  const [vehicleImageModalItem, setVehicleImageModalItem] = useState<any | null>(null);
+
+  const [isAddPackageOpen, setIsAddPackageOpen] = useState(false);
+
   // States for interactive UI elements
   const [activeFleetCategory, setActiveFleetCategory] = useState<string>("All");
   const [activeFAQIndex, setActiveFAQIndex] = useState<number | null>(null);
 
   // Memoized destination slides for Polaroid Line Carousel
   const destinationSlides = useMemo(() => {
-    return destinations.map((d) => ({
+    return (destinations || []).map((d) => ({
       image: d.image,
       title: d.name,
-      caption: `${d.tagline} • ${d.duration}`,
-      alt: `${d.name} - ${d.tagline}`,
+      caption: `${d.tagline || ""} • ${d.duration || ""}`,
+      alt: `${d.name} - ${d.tagline || ""}`,
       href: `/destinations/${d.id}`,
     }));
-  }, []);
+  }, [destinations]);
 
   // Horizontal scroll ref for mobile fleet sliding
   const fleetScrollRef = useRef<HTMLDivElement>(null);
@@ -69,19 +113,10 @@ export default function Home() {
   };
 
   // Filtered vehicles based on category selection
-  const filteredVehicles =
-    activeFleetCategory === "All"
-      ? vehicles
-      : vehicles.filter((v) => v.category === activeFleetCategory);
-
-  // Fleet Categories
-  const fleetCategories = [
-    { label: "All Fleet", value: "All" },
-    { label: "Buses (54 Seater)", value: "Luxury & Large Buses" },
-    { label: "Mini Coaches (20–30)", value: "Mini & Mid-Size Coaches" },
-    { label: "Tempo Travellers", value: "Tempo Travellers" },
-    { label: "Cars & SUVs", value: "Premium Cars & SUVs" },
-  ];
+  const filteredVehicles = useMemo(() => {
+    if (activeFleetCategory === "All") return vehicles;
+    return vehicles.filter((v) => v.category === activeFleetCategory);
+  }, [activeFleetCategory, vehicles]);
 
   // Testimonials (12 reviews for infinite marquee)
   const testimonials = [
@@ -139,7 +174,7 @@ export default function Home() {
       rating: 5,
       tripType: "Temple Visit",
       review:
-        "Very smooth arrangement for Madurai and Thanjavur temples. Highly polite staff and clean sedan provided. I will definitely book again with WanderNest.",
+        "Very smooth arrangement for Madurai and Thanjavur temples. Highly polite staff and clean sedan provided. I will definitely book again with SMS Tours and Travels.",
     },
     {
       name: "Shalini Sen",
@@ -179,7 +214,7 @@ export default function Home() {
       rating: 5,
       tripType: "Family Visit",
       review:
-        "Professional, fair pricing, and excellent condition vehicle. Travel coordinators are available 24/7. Will recommend WanderNest to my friends.",
+        "Professional, fair pricing, and excellent condition vehicle. Travel coordinators are available 24/7. Will recommend SMS Tours and Travels to my friends.",
     },
   ];
 
@@ -342,173 +377,193 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. QUICK SERVICES (Compact: All 5 options in one mobile view) */}
-      <section className="py-6 sm:py-12 md:py-14 px-3 sm:px-6 md:px-margin-desktop max-w-7xl mx-auto bg-transparent">
-        <div className="text-center mb-5 sm:mb-8">
-          <span className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
-            What We Do
-          </span>
-          <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-primary">
-            Our Quick Services
-          </h2>
+      {/* 3. QUICK SERVICES (Pill/Capsule Showcase matching reference design) */}
+      <section className="py-10 sm:py-14 md:py-16 px-4 sm:px-6 md:px-margin-desktop max-w-7xl mx-auto bg-transparent">
+        <div className="flex flex-col sm:flex-row items-center justify-between mb-7 sm:mb-10 gap-3">
+          <div className="text-center sm:text-left">
+            <span className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
+              What We Do
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-primary">
+              Our Quick Services
+            </h2>
+          </div>
+
+          {isAdmin && (
+            <button
+              onClick={() => setIsAddServiceOpen(true)}
+              className="bg-primary hover:bg-primary/95 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add Service Box
+            </button>
+          )}
         </div>
 
-        {/* Mobile View: Small Boxes Sliding from Right to Left */}
+        {/* Mobile View: Horizontal Sliding Pill/Capsule Cards */}
         <div className="block md:hidden">
-          <div className="flex overflow-x-auto gap-3 pb-3 pt-1 px-4 -mx-4 snap-x snap-mandatory no-scrollbar scroll-smooth">
-            {[
-              {
-                title: "Tour Packages",
-                desc: "Curated all-inclusive family & couples packages.",
-                icon: MapPin,
-                image:
-                  "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80",
-                href: "/packages",
-              },
-              {
-                title: "Car Rental",
-                desc: "Clean sedans & SUVs with local experienced drivers.",
-                icon: Car,
-                image: "/images/fleet/innova-crysta.jpg",
-                href: "/fleet",
-              },
-              {
-                title: "Tempo Traveller",
-                desc: "Spacious luxury passenger vans for family & groups.",
-                icon: Users,
-                image: "/images/fleet/tempo-traveller-1.jpg",
-                href: "/fleet",
-              },
-              {
-                title: "Bus Rental",
-                desc: "Large coaches for weddings, events & conventions.",
-                icon: Car,
-                image: "/images/fleet/luxury-bus-1.jpg",
-                href: "/fleet",
-              },
-              {
-                title: "Airport Transfers",
-                desc: "Timely, reliable pick and drops to MAA Airport.",
-                icon: PlaneTakeoff,
-                image:
-                  "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80",
-                href: "/services",
-              },
-            ].map((item, index) => (
-              <Link
-                href={item.href}
+          <div className="flex overflow-x-auto gap-3.5 pb-4 pt-1 px-4 -mx-4 snap-x snap-mandatory no-scrollbar scroll-smooth">
+            {services.map((item, index) => (
+              <div
                 key={index}
-                className="w-[145px] shrink-0 snap-start bg-white rounded-2xl p-2.5 flex flex-col justify-between group cursor-pointer border border-slate-200/80 shadow-xs hover:shadow-md transition-all text-left overflow-hidden"
+                className="relative w-[158px] h-[255px] shrink-0 snap-start rounded-full overflow-hidden shadow-[0_14px_30px_rgba(15,23,42,0.10)] border border-white/60 group"
               >
-                <div>
-                  {/* Service Image properly placed inside */}
-                  <div className="relative w-full h-24 rounded-xl overflow-hidden mb-2 bg-slate-100 shrink-0">
-                    <img
-                      src={item.image}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent"></div>
-                    <div className="absolute top-1.5 left-1.5 w-6 h-6 bg-white/95 backdrop-blur-xs text-primary rounded-md flex items-center justify-center shadow-xs">
-                      <item.icon className="h-3.5 w-3.5" />
-                    </div>
+                <Link
+                  href={item.href || "/services"}
+                  className="relative w-full h-full flex flex-col items-center justify-between cursor-pointer block"
+                >
+                  {/* Full-bleed background photo */}
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
+                    loading="lazy"
+                  />
+
+                  {/* Top & bottom gradient scrims for crisp readability */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/10 to-black/50 pointer-events-none" />
+
+                  {/* Text INSIDE the capsule at the TOP */}
+                  <div className="relative z-10 pt-8 px-3.5 text-center w-full">
+                    <h3 className="font-display font-bold text-base text-white leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)] tracking-tight">
+                      {item.title}
+                    </h3>
                   </div>
 
-                  <h3 className="font-display font-bold text-xs text-on-background line-clamp-1 leading-snug group-hover:text-primary transition-colors">
-                    {item.title}
-                  </h3>
-                </div>
+                  {/* Bottom circular action arrow */}
+                  <div className="relative z-10 pb-5">
+                    <span className="w-8 h-8 rounded-full bg-white/90 group-hover:bg-amber-400 text-slate-900 flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110">
+                      <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
+                    </span>
+                  </div>
+                </Link>
 
-                <div className="flex items-center gap-1 text-[11px] font-bold text-primary mt-2 group-hover:text-secondary transition-colors">
-                  Explore
-                  <ArrowRight className="h-3 w-3 transform group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+                {/* Admin in-place controls */}
+                {isAdmin && (
+                  <div className="absolute bottom-14 left-1/2 -translate-x-1/2 flex items-center gap-1 z-20">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setServiceImageModalIndex(index);
+                      }}
+                      className="bg-white/95 text-slate-800 hover:text-primary p-1.5 rounded-full shadow-sm border border-slate-200 cursor-pointer"
+                      title="Change Photo"
+                    >
+                      <Camera className="h-3 w-3" />
+                    </button>
+                    {services.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (confirm(`Delete service "${item.title}"?`)) {
+                            deleteServiceBox(index);
+                          }
+                        }}
+                        className="bg-red-500 text-white p-1.5 rounded-full shadow-sm hover:bg-red-600 cursor-pointer"
+                        title="Delete Box"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>
 
-        {/* Desktop/Tablet View: 5-Column Single Row Grid */}
-        <div className="hidden md:grid md:grid-cols-5 gap-4 lg:gap-5">
-          {[
-            {
-              title: "Tour Packages",
-              desc: "Curated all-inclusive family & couples packages.",
-              icon: MapPin,
-              image:
-                "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80",
-              href: "/packages",
-            },
-            {
-              title: "Car Rental",
-              desc: "Clean sedans & SUVs with local experienced drivers.",
-              icon: Car,
-              image: "/images/fleet/innova-crysta.jpg",
-              href: "/fleet",
-            },
-            {
-              title: "Tempo Traveller",
-              desc: "Spacious luxury passenger vans for family & groups.",
-              icon: Users,
-              image: "/images/fleet/tempo-traveller-1.jpg",
-              href: "/fleet",
-            },
-            {
-              title: "Bus Rental",
-              desc: "Large coaches for weddings, events & conventions.",
-              icon: Car,
-              image: "/images/fleet/luxury-bus-1.jpg",
-              href: "/fleet",
-            },
-            {
-              title: "Airport Transfers",
-              desc: "Timely, reliable pick and drops to MAA Airport.",
-              icon: PlaneTakeoff,
-              image:
-                "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=600&q=80",
-              href: "/services",
-            },
-          ].map((item, index) => (
-            <Link
-              href={item.href}
+        {/* Desktop/Tablet View: 5-Column Pill/Capsule Showcase */}
+        <div className="hidden md:grid md:grid-cols-5 gap-5 lg:gap-7 items-center">
+          {services.map((item, index) => (
+            <div
               key={index}
-              className="bg-white hover:bg-slate-50/90 hover-lift rounded-2xl p-3.5 flex flex-col justify-between group cursor-pointer border border-slate-200/80 shadow-xs hover:shadow-md transition-all text-left overflow-hidden"
+              className="relative group h-[310px] lg:h-[340px] w-full rounded-full overflow-hidden shadow-[0_18px_40px_rgba(15,23,42,0.10)] hover:shadow-[0_24px_50px_rgba(15,23,42,0.16)] border border-white/70 transition-all duration-300 hover:-translate-y-1.5"
             >
-              <div className="w-full flex flex-col items-start">
-                {/* Service Image properly placed inside */}
-                <div className="relative w-full h-32 rounded-xl overflow-hidden mb-2.5 bg-slate-100 shrink-0">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
-                  <div className="absolute top-2 left-2 w-8 h-8 bg-white/95 backdrop-blur-xs text-primary rounded-lg flex items-center justify-center shadow-xs group-hover:bg-primary group-hover:text-white transition-colors">
-                    <item.icon className="h-4 w-4" />
-                  </div>
+              <Link
+                href={item.href || "/services"}
+                className="relative w-full h-full flex flex-col items-center justify-between cursor-pointer block"
+              >
+                {/* Full-bleed background photo */}
+                <img
+                  src={item.image}
+                  alt={item.title}
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
+                  loading="lazy"
+                />
+
+                {/* Top & bottom gradient scrims */}
+                <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/10 to-black/50 pointer-events-none" />
+
+                {/* Text INSIDE the capsule at the TOP */}
+                <div className="relative z-10 pt-10 lg:pt-11 px-5 text-center w-full">
+                  <h3 className="font-display font-bold text-lg lg:text-xl text-white leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)] tracking-tight">
+                    {item.title}
+                  </h3>
                 </div>
 
-                <h3 className="font-display font-bold text-base text-on-background line-clamp-1 leading-tight group-hover:text-primary transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2 mt-1">
-                  {item.desc}
-                </p>
-              </div>
+                {/* Bottom circular action arrow */}
+                <div className="relative z-10 pb-6">
+                  <span className="w-9 h-9 rounded-full bg-white/90 group-hover:bg-amber-400 text-slate-900 flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110">
+                    <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
+                  </span>
+                </div>
+              </Link>
 
-              <div className="flex items-center gap-1 text-xs font-bold text-primary mt-3 group-hover:text-secondary transition-colors">
-                Explore
-                <ArrowRight className="h-3 w-3 transform group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+              {/* Admin in-place controls */}
+              {isAdmin && (
+                <div className="absolute bottom-16 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setServiceImageModalIndex(index);
+                    }}
+                    className="bg-white/95 text-slate-800 hover:text-primary px-2.5 py-1 rounded-full text-[10px] font-bold shadow-sm border border-slate-200 flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                  >
+                    <Camera className="h-3 w-3" />
+                    Photo
+                  </button>
+                  {services.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (confirm(`Delete service "${item.title}"?`)) {
+                          deleteServiceBox(index);
+                        }
+                      }}
+                      className="bg-red-500 text-white p-1.5 rounded-full shadow-sm hover:bg-red-600 transition-colors cursor-pointer"
+                      title="Delete Box"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           ))}
+        </div>
+
+        {/* Centered Explore Now CTA below capsules matching reference image */}
+        <div className="mt-7 sm:mt-9 flex justify-center">
+          <Link
+            href="/services"
+            className="bg-primary hover:bg-primary/95 text-white font-semibold px-7 py-2.5 rounded-full text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-1.5 hover:-translate-y-0.5"
+          >
+            Explore Now
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
         </div>
       </section>
 
       {/* 4. POPULAR DESTINATIONS */}
-      <section className="py-20 px-margin-mobile md:px-margin-desktop bg-surface-container-low">
+      <section className="py-12 sm:py-16 px-margin-mobile md:px-margin-desktop bg-surface-container-low">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12">
             <div>
@@ -519,20 +574,41 @@ export default function Home() {
                 Popular Destinations
               </h2>
             </div>
-            <Link
-              href="/destinations"
-              className="text-sm font-semibold text-primary hover:text-secondary transition-colors flex items-center gap-1 mt-3 md:mt-0 group self-start md:self-auto"
-            >
-              View All Destinations
-              <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
-            </Link>
+
+            <div className="flex items-center gap-2.5 mt-3 md:mt-0 flex-wrap">
+              {isAdmin && (
+                <>
+                  <button
+                    onClick={() => setIsAddDestOpen(true)}
+                    className="bg-primary hover:bg-primary/95 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Photo
+                  </button>
+                  <button
+                    onClick={() => setIsManageDestOpen(true)}
+                    className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                  >
+                    <Camera className="h-3.5 w-3.5" />
+                    Manage / Delete Photos
+                  </button>
+                </>
+              )}
+              <Link
+                href="/destinations"
+                className="text-sm font-semibold text-primary hover:text-secondary transition-colors flex items-center gap-1 group self-start md:self-auto"
+              >
+                View All Destinations
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
           </div>
 
           {/* Polaroid Line Carousel: Instant photos pegged to a sagging string (Mobile & Laptop View) */}
           <div className="w-full overflow-hidden">
             <PolaroidLineCarousel
               slides={destinationSlides}
-              height="clamp(490px, 58vh, 560px)"
+              height="clamp(450px, 56vh, 540px)"
               cardWidth={290}
               sag={46}
               swing={1}
@@ -548,15 +624,35 @@ export default function Home() {
       </section>
 
       {/* 6. OUR FLEET */}
-      <section className="py-20 px-margin-mobile md:px-margin-desktop bg-surface-container-low">
+      <section className="py-12 sm:py-16 px-margin-mobile md:px-margin-desktop bg-surface-container-low">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">
               Comfortable Transport
             </span>
-            <h2 className="font-display text-3xl font-bold text-primary mb-6">
+            <h2 className="font-display text-3xl font-bold text-primary mb-4">
               Our Diverse Vehicle Fleet
             </h2>
+
+            {/* Admin In-Place Fleet Actions */}
+            {isAdmin && (
+              <div className="flex items-center justify-center gap-2.5 mb-5 flex-wrap">
+                <button
+                  onClick={() => setIsAddCategoryOpen(true)}
+                  className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add New Category
+                </button>
+                <button
+                  onClick={() => setIsAddVehicleOpen(true)}
+                  className="bg-primary hover:bg-primary/95 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                >
+                  <Car className="h-3.5 w-3.5" />
+                  Add New Vehicle
+                </button>
+              </div>
+            )}
 
             {/* Filter buttons */}
             <div className="flex flex-wrap justify-center items-center gap-2 mt-4 max-w-3xl mx-auto">
@@ -611,7 +707,7 @@ export default function Home() {
               {filteredVehicles.map((vehicle) => (
                 <div
                   key={`mob-fleet-${vehicle.id}`}
-                  className="w-[285px] shrink-0 snap-center bg-white rounded-2xl overflow-hidden border border-surface-container-highest/60 shadow-md flex flex-col justify-between"
+                  className="w-[285px] shrink-0 snap-center bg-white rounded-2xl overflow-hidden border border-surface-container-highest/60 shadow-md flex flex-col justify-between relative"
                 >
                   <div className="relative h-44 w-full overflow-hidden bg-zinc-100">
                     <img
@@ -626,6 +722,32 @@ export default function Home() {
                     {vehicle.specialLuxury && (
                       <div className="absolute top-3 left-3 bg-amber-500 text-slate-950 px-2 py-0.5 rounded text-[10px] font-bold shadow-xs">
                         Special Luxury
+                      </div>
+                    )}
+
+                    {/* Admin Controls */}
+                    {isAdmin && (
+                      <div className="absolute bottom-2 left-2 flex items-center gap-1 z-10">
+                        <button
+                          type="button"
+                          onClick={() => setVehicleImageModalItem(vehicle)}
+                          className="bg-white/95 text-slate-900 hover:text-primary px-2 py-1 rounded-md text-[10px] font-bold shadow-xs border border-slate-200 flex items-center gap-1 cursor-pointer"
+                        >
+                          <Camera className="h-3 w-3" />
+                          Photo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Delete vehicle "${vehicle.name}"?`)) {
+                              deleteVehicle(vehicle.id);
+                            }
+                          }}
+                          className="bg-red-500 text-white p-1 rounded-md shadow-xs hover:bg-red-600 cursor-pointer"
+                          title="Delete Vehicle"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
                       </div>
                     )}
                   </div>
@@ -722,14 +844,14 @@ export default function Home() {
 
           {/* Desktop/Tablet View: Standard Grid */}
           <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredVehicles.slice(0, 4).map((vehicle) => (
+            {filteredVehicles.slice(0, 8).map((vehicle) => (
               <motion.div
                 key={vehicle.id}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, margin: "-50px" }}
                 variants={fadeInVariants}
-                className="bg-white rounded-lg overflow-hidden border border-surface-container-highest/60 hover-lift flex flex-col justify-between group"
+                className="bg-white rounded-lg overflow-hidden border border-surface-container-highest/60 hover-lift flex flex-col justify-between group relative"
               >
                 <div className="relative h-44 w-full overflow-hidden bg-zinc-100">
                   <img
@@ -740,6 +862,32 @@ export default function Home() {
                   <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-primary px-3 py-1 rounded-full text-xs font-bold shadow-sm">
                     {vehicle.seats}
                   </div>
+
+                  {/* Admin in-place controls */}
+                  {isAdmin && (
+                    <div className="absolute bottom-2 left-2 flex items-center gap-1 z-10">
+                      <button
+                        type="button"
+                        onClick={() => setVehicleImageModalItem(vehicle)}
+                        className="bg-white/95 text-slate-800 hover:text-primary px-2 py-0.5 rounded text-[10px] font-bold shadow-xs flex items-center gap-1 border border-slate-200 cursor-pointer"
+                      >
+                        <Camera className="h-3 w-3" />
+                        Change Photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`Delete vehicle "${vehicle.name}"?`)) {
+                            deleteVehicle(vehicle.id);
+                          }
+                        }}
+                        className="bg-red-500 text-white p-1 rounded shadow-xs hover:bg-red-600 cursor-pointer"
+                        title="Delete Vehicle"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="p-5 flex-grow flex flex-col justify-between">
@@ -822,89 +970,244 @@ export default function Home() {
                 Popular Tour Packages
               </h2>
             </div>
+
+            <div className="flex items-center gap-2.5 mt-3 md:mt-0 flex-wrap">
+              {isAdmin && (
+                <button
+                  onClick={() => setIsAddPackageOpen(true)}
+                  className="bg-primary hover:bg-primary/95 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Tour Package
+                </button>
+              )}
+              <Link
+                href="/packages"
+                className="text-sm font-semibold text-primary hover:text-secondary transition-colors flex items-center gap-1 group self-start md:self-auto"
+              >
+                View All Tour Packages
+                <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Bento Grid Showcase matching reference design */}
+          <div className="grid grid-cols-2 md:grid-cols-12 gap-3.5 sm:gap-5">
+            {/* Top 2 Wide Feature Cards */}
+            {packages.slice(0, 2).map((pkg) => {
+              const img =
+                pkg.gallery?.[0] ||
+                pkg.itinerary?.[0]?.image ||
+                "/images/fleet/innova-crysta.jpg";
+              return (
+                <Link
+                  key={pkg.id}
+                  href={`/packages/${pkg.id}`}
+                  className="col-span-2 md:col-span-6 relative h-[215px] sm:h-[260px] md:h-[280px] rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 text-left block"
+                >
+                  <img
+                    src={img}
+                    alt={pkg.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                  />
+                  {/* Gradient scrim for crisp top-left text */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/35 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/50 via-transparent to-transparent" />
+
+                  <div className="relative z-10 p-5 sm:p-7 flex flex-col items-start justify-start h-full max-w-[85%]">
+                    <h3 className="font-display font-bold text-xl sm:text-2xl text-white leading-tight drop-shadow-sm">
+                      {pkg.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-white/90 font-medium mt-1 line-clamp-1 drop-shadow-xs">
+                      {pkg.duration} • {pkg.summary}
+                    </p>
+                    <p className="text-xs sm:text-sm font-bold text-white mt-1.5 drop-shadow-xs">
+                      Starting at ₹{pkg.startingPrice.toLocaleString()}
+                    </p>
+
+                    <span className="mt-3.5 bg-white group-hover:bg-secondary text-slate-900 group-hover:text-white px-4 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors duration-200">
+                      View More
+                      <ArrowUpRight className="h-3.5 w-3.5 stroke-[2.5]" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+
+            {/* Bottom Compact Cards (2 side-by-side on mobile, 4 across on desktop) */}
+            {packages.slice(2, 6).map((pkg, idx) => {
+              const img =
+                pkg.gallery?.[0] ||
+                pkg.itinerary?.[0]?.image ||
+                "/images/fleet/innova-crysta.jpg";
+              return (
+                <Link
+                  key={pkg.id}
+                  href={`/packages/${pkg.id}`}
+                  className={`col-span-1 md:col-span-3 relative h-[230px] sm:h-[260px] rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 text-left ${
+                    idx >= 2 ? "hidden md:block" : "block"
+                  }`}
+                >
+                  <img
+                    src={img}
+                    alt={pkg.name}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    loading="lazy"
+                  />
+                  {/* Gradient scrim for top text */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/30 to-transparent" />
+
+                  <div className="relative z-10 p-4 sm:p-5 flex flex-col items-start justify-start h-full">
+                    <h3 className="font-display font-bold text-base sm:text-lg text-white leading-snug line-clamp-1 drop-shadow-sm">
+                      {pkg.name}
+                    </h3>
+                    <p className="text-[11px] sm:text-xs text-white/90 font-medium mt-0.5 line-clamp-2 drop-shadow-xs">
+                      {pkg.duration}
+                    </p>
+                    <p className="text-[11px] sm:text-xs font-bold text-white mt-1.5 drop-shadow-xs">
+                      Starting @ ₹{pkg.startingPrice.toLocaleString()}
+                    </p>
+
+                    <span className="mt-3 w-9 h-9 rounded-full bg-primary group-hover:bg-secondary text-white flex items-center justify-center shadow-md transition-all duration-200 group-hover:scale-110">
+                      <ArrowUpRight className="h-4 w-4 stroke-[2.5]" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* Centered Explore More Button below */}
+          <div className="mt-8 sm:mt-10 flex justify-center">
             <Link
               href="/packages"
-              className="text-sm font-semibold text-primary hover:text-secondary transition-colors flex items-center gap-1 mt-3 md:mt-0 group self-start md:self-auto"
+              className="bg-primary hover:bg-primary/95 text-white font-semibold px-7 py-2.5 rounded-full text-xs sm:text-sm shadow-md hover:shadow-lg transition-all duration-200 flex items-center gap-1.5 hover:-translate-y-0.5"
             >
-              View All Tour Packages
-              <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform" />
+              Explore More
+              <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
-          {/* Mobile View: 3D Feature Carousel */}
-          <div className="block md:hidden">
-            <Package3DCarousel packages={packages} />
-          </div>
+          {/* Admin In-Place Package Quick Management Bar */}
+          {isAdmin && packages.length > 0 && (
+            <div className="mt-8 pt-6 border-t border-slate-200/80">
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  Admin In-Place Package Controls ({packages.length} active packages)
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                {packages.map((pkg) => (
+                  <div
+                    key={pkg.id}
+                    className="p-3 bg-white rounded-xl border border-slate-200 flex items-center justify-between shadow-xs"
+                  >
+                    <div className="flex items-center gap-2.5 overflow-hidden">
+                      <img
+                        src={pkg.gallery?.[0] || pkg.itinerary?.[0]?.image || "/images/fleet/innova-crysta.jpg"}
+                        alt={pkg.name}
+                        className="w-10 h-10 rounded-lg object-cover shrink-0"
+                      />
+                      <div className="overflow-hidden">
+                        <h4 className="font-bold text-xs text-slate-900 truncate">
+                          {pkg.name}
+                        </h4>
+                        <span className="text-[10px] text-slate-500 block truncate">
+                          ₹{pkg.startingPrice} • {pkg.duration}
+                        </span>
+                      </div>
+                    </div>
 
-          {/* Desktop/Laptop View: 3D Perspective Showcase Carousel matching Popular Destinations */}
-          <div className="hidden md:block">
-            <Package3DDesktopCarousel packages={packages} />
-          </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (confirm(`Delete package "${pkg.name}"?`)) {
+                          deletePackage(pkg.id);
+                        }
+                      }}
+                      className="text-slate-400 hover:text-red-500 p-1.5 rounded hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                      title="Delete package"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 11. TESTIMONIALS MARQUEE */}
-      <section className="py-20 overflow-hidden bg-transparent w-full">
-        <div className="text-center mb-12 px-margin-mobile md:px-margin-desktop max-w-4xl mx-auto">
-          <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-2">
-            Our Reviews
-          </span>
-          <h2 className="font-display text-3xl font-bold text-primary">
-            What Happy Travellers Say
+      {/* 11. WHY CUSTOMERS LOVE US + COMPACT 2-ROW TESTIMONIALS MARQUEE */}
+      <section className="py-14 sm:py-16 overflow-hidden bg-gradient-to-b from-[#fdf3ec] via-[#fdf6f1] to-transparent w-full">
+        {/* Top Editorial Stats Header matching reference */}
+        <div className="text-center mb-10 px-4 sm:px-6 md:px-margin-desktop max-w-4xl mx-auto">
+          <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#7c3e12] leading-tight mb-7 sm:mb-9">
+            Why Customers Love <br className="sm:hidden" /> SMS Tours &amp; Travels
           </h2>
+
+          <div className="grid grid-cols-4 divide-x divide-[#dcc0ac] max-w-2xl mx-auto items-center">
+            <div className="px-2 sm:px-5">
+              <div className="text-xl sm:text-3xl font-bold text-[#8a4513] tracking-tight">
+                10+
+              </div>
+              <div className="text-[10px] sm:text-xs text-[#5c3d28] font-medium leading-tight mt-1">
+                Years of <br className="sm:hidden" /> Legacy
+              </div>
+            </div>
+            <div className="px-2 sm:px-5">
+              <div className="text-xl sm:text-3xl font-bold text-[#8a4513] tracking-tight">
+                4,000+
+              </div>
+              <div className="text-[10px] sm:text-xs text-[#5c3d28] font-medium leading-tight mt-1">
+                Tours
+              </div>
+            </div>
+            <div className="px-2 sm:px-5">
+              <div className="text-xl sm:text-3xl font-bold text-[#8a4513] tracking-tight">
+                10K+
+              </div>
+              <div className="text-[10px] sm:text-xs text-[#5c3d28] font-medium leading-tight mt-1">
+                Happy <br className="sm:hidden" /> Travelers
+              </div>
+            </div>
+            <div className="px-2 sm:px-5">
+              <div className="text-xl sm:text-3xl font-bold text-[#8a4513] tracking-tight">
+                39+
+              </div>
+              <div className="text-[10px] sm:text-xs text-[#5c3d28] font-medium leading-tight mt-1">
+                Fleet <br className="sm:hidden" /> Vehicles
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex flex-col gap-6 w-full select-none">
+        {/* 2 Compact Running Testimonial Lanes */}
+        <div className="flex flex-col gap-3.5 w-full select-none">
           {/* Lane 1: Right to Left */}
           <div className="flex overflow-hidden w-full">
-            <div className="animate-marquee-left flex gap-6 py-2">
-              {/* Render testimonials 1 to 4 */}
-              {testimonials.slice(0, 4).map((t, idx) => (
+            <div className="animate-marquee-left flex gap-3.5 py-1.5">
+              {[...testimonials.slice(0, 6), ...testimonials.slice(0, 6)].map((t, idx) => (
                 <div
                   key={`l1-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
+                  className="bg-white/95 w-[235px] sm:w-[275px] p-3.5 sm:p-4 rounded-xl border border-amber-900/10 shadow-[0_4px_16px_rgba(0,0,0,0.03)] flex flex-col justify-between shrink-0"
                 >
                   <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
+                    <div className="flex items-center gap-0.5 text-amber-500 mb-2">
                       {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
+                        <Star key={i} className="h-3 w-3 fill-amber-500" />
                       ))}
                     </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
+                    <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed line-clamp-3 mb-2.5">
                       "{t.review}"
                     </p>
                   </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
+                  <div className="border-t border-slate-100 pt-2">
+                    <h4 className="font-display font-bold text-xs text-slate-900 leading-tight">
                       {t.name}
                     </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
-                      {t.location} &bull; {t.tripType}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {/* Duplicate lane for infinite effect */}
-              {testimonials.slice(0, 4).map((t, idx) => (
-                <div
-                  key={`l1-dup-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
-                >
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
-                      {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
-                      "{t.review}"
-                    </p>
-                  </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
-                      {t.name}
-                    </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
+                    <p className="text-[10px] text-slate-500 font-medium mt-0.5">
                       {t.location} &bull; {t.tripType}
                     </p>
                   </div>
@@ -915,112 +1218,27 @@ export default function Home() {
 
           {/* Lane 2: Left to Right */}
           <div className="flex overflow-hidden w-full">
-            <div className="animate-marquee-right flex gap-6 py-2">
-              {/* Render testimonials 5 to 8 */}
-              {testimonials.slice(4, 8).map((t, idx) => (
+            <div className="animate-marquee-right flex gap-3.5 py-1.5">
+              {[...testimonials.slice(6, 12), ...testimonials.slice(6, 12)].map((t, idx) => (
                 <div
                   key={`l2-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
+                  className="bg-white/95 w-[235px] sm:w-[275px] p-3.5 sm:p-4 rounded-xl border border-amber-900/10 shadow-[0_4px_16px_rgba(0,0,0,0.03)] flex flex-col justify-between shrink-0"
                 >
                   <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
+                    <div className="flex items-center gap-0.5 text-amber-500 mb-2">
                       {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
+                        <Star key={i} className="h-3 w-3 fill-amber-500" />
                       ))}
                     </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
+                    <p className="text-[11px] sm:text-xs text-slate-600 italic leading-relaxed line-clamp-3 mb-2.5">
                       "{t.review}"
                     </p>
                   </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
+                  <div className="border-t border-slate-100 pt-2">
+                    <h4 className="font-display font-bold text-xs text-slate-900 leading-tight">
                       {t.name}
                     </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
-                      {t.location} &bull; {t.tripType}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {/* Duplicate lane for infinite effect */}
-              {testimonials.slice(4, 8).map((t, idx) => (
-                <div
-                  key={`l2-dup-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
-                >
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
-                      {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
-                      "{t.review}"
-                    </p>
-                  </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
-                      {t.name}
-                    </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
-                      {t.location} &bull; {t.tripType}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Lane 3: Right to Left */}
-          <div className="flex overflow-hidden w-full">
-            <div className="animate-marquee-left flex gap-6 py-2">
-              {/* Render testimonials 9 to 12 */}
-              {testimonials.slice(8, 12).map((t, idx) => (
-                <div
-                  key={`l3-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
-                >
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
-                      {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
-                      "{t.review}"
-                    </p>
-                  </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
-                      {t.name}
-                    </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
-                      {t.location} &bull; {t.tripType}
-                    </p>
-                  </div>
-                </div>
-              ))}
-              {/* Duplicate lane for infinite effect */}
-              {testimonials.slice(8, 12).map((t, idx) => (
-                <div
-                  key={`l3-dup-${idx}`}
-                  className="glass-card-light w-[260px] sm:w-[380px] p-4 sm:p-6 rounded-2xl border border-white/60 shadow-sm flex flex-col justify-between hover-lift shrink-0"
-                >
-                  <div>
-                    <div className="flex items-center gap-1 text-amber-500 mb-3">
-                      {[...Array(t.rating)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-amber-500" />
-                      ))}
-                    </div>
-                    <p className="text-xs sm:text-sm text-on-surface-variant italic leading-relaxed mb-4">
-                      "{t.review}"
-                    </p>
-                  </div>
-                  <div className="border-t border-surface-container/40 pt-3 mt-2">
-                    <h4 className="font-display font-bold text-sm text-on-background">
-                      {t.name}
-                    </h4>
-                    <p className="text-[10px] text-on-surface-variant font-semibold">
+                    <p className="text-[10px] text-slate-500 font-medium mt-0.5">
                       {t.location} &bull; {t.tripType}
                     </p>
                   </div>
@@ -1126,6 +1344,76 @@ export default function Home() {
 
       {/* 15. GLASSMORPHIC CONTACT US SECTION DIRECTLY ABOVE FOOTER */}
       <ContactGlassSection />
+
+      {/* ======================================================== */}
+      {/* IN-PLACE ADMIN MODALS SUITE (Direct Live Editing)        */}
+      {/* ======================================================== */}
+      {serviceImageModalIndex !== null && services[serviceImageModalIndex] && (
+        <ImageUploadModal
+          isOpen={true}
+          onClose={() => setServiceImageModalIndex(null)}
+          title={`Change Photo for "${services[serviceImageModalIndex].title}"`}
+          currentImage={services[serviceImageModalIndex].image}
+          onSave={async (url) => {
+            await updateServiceImage(serviceImageModalIndex, url);
+            setServiceImageModalIndex(null);
+          }}
+        />
+      )}
+
+      {vehicleImageModalItem && (
+        <ImageUploadModal
+          isOpen={true}
+          onClose={() => setVehicleImageModalItem(null)}
+          title={`Change Photo for "${vehicleImageModalItem.name}"`}
+          currentImage={vehicleImageModalItem.image}
+          onSave={async (url) => {
+            await updateVehicle(vehicleImageModalItem.id, {
+              image: url,
+              gallery: [url],
+            });
+            setVehicleImageModalItem(null);
+          }}
+        />
+      )}
+
+      {/* Add Service Box Modal */}
+      <AddServiceModal
+        isOpen={isAddServiceOpen}
+        onClose={() => setIsAddServiceOpen(false)}
+      />
+
+      {/* Add Destination Photo Modal */}
+      <AddDestinationModal
+        isOpen={isAddDestOpen}
+        onClose={() => setIsAddDestOpen(false)}
+      />
+
+      {/* Manage Destination Photos & Delete Modal */}
+      <ManageDestinationsModal
+        isOpen={isManageDestOpen}
+        onClose={() => setIsManageDestOpen(false)}
+        onOpenAdd={() => setIsAddDestOpen(true)}
+      />
+
+      {/* Add Fleet Category Modal */}
+      <AddCategoryModal
+        isOpen={isAddCategoryOpen}
+        onClose={() => setIsAddCategoryOpen(false)}
+      />
+
+      {/* Add Fleet Vehicle Modal */}
+      <AddVehicleModal
+        isOpen={isAddVehicleOpen}
+        onClose={() => setIsAddVehicleOpen(false)}
+        defaultCategory={activeFleetCategory}
+      />
+
+      {/* Add Tour Package Modal */}
+      <AddPackageModal
+        isOpen={isAddPackageOpen}
+        onClose={() => setIsAddPackageOpen(false)}
+      />
     </div>
   );
 }

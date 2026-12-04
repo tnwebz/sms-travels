@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Compass, PhoneCall } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Magnetic from "@/components/Magnetic";
 import { businessConfig } from "@/data/config";
+import { useAdmin } from "@/context/AdminContext";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -23,6 +24,22 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { openPasswordModal } = useAdmin();
+  const clickTimestampsRef = useRef<number[]>([]);
+
+  const handleLogoClick = (e: React.MouseEvent) => {
+    const now = Date.now();
+    // Keep clicks within the last 800ms
+    clickTimestampsRef.current = clickTimestampsRef.current.filter((t) => now - t < 800);
+    clickTimestampsRef.current.push(now);
+
+    if (clickTimestampsRef.current.length >= 3) {
+      e.preventDefault();
+      e.stopPropagation();
+      clickTimestampsRef.current = [];
+      openPasswordModal();
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -50,22 +67,36 @@ export default function Navbar() {
         }`}
       >
         <div className="max-w-7xl mx-auto px-margin-mobile md:px-margin-desktop flex justify-between items-center">
-          {/* Brand Logo & Travels Name */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group">
-            <img
-              src="/logo.png"
-              alt="SMS Tours & Travels"
-              className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform group-hover:scale-105 shrink-0"
-            />
-            <div className="flex flex-col text-left">
-              <span className="font-display font-bold text-xs sm:text-sm md:text-base text-slate-900 tracking-tight leading-tight group-hover:text-primary transition-colors whitespace-nowrap">
-                SMS Tours & Travels
-              </span>
-              <span className="text-[9px] sm:text-[10px] text-slate-500 font-medium tracking-wider uppercase leading-none hidden sm:block">
-                Pallikaranai, Chennai
-              </span>
-            </div>
-          </Link>
+          {/* Brand Logo & Travels Name (Triple-tap logo triggers secret Admin Access) */}
+          <div
+            onClick={handleLogoClick}
+            className="cursor-pointer select-none"
+            title="SMS Tours & Travels"
+          >
+            <Link
+              href="/"
+              onClick={(e) => {
+                if (clickTimestampsRef.current.length >= 3) {
+                  e.preventDefault();
+                }
+              }}
+              className="flex items-center gap-2 sm:gap-2.5 group"
+            >
+              <img
+                src="/logo.png"
+                alt="SMS Tours & Travels"
+                className="h-8 sm:h-9 md:h-10 w-auto object-contain transition-transform group-hover:scale-105 shrink-0"
+              />
+              <div className="flex flex-col text-left">
+                <span className="font-display font-bold text-xs sm:text-sm md:text-base text-slate-900 tracking-tight leading-tight group-hover:text-primary transition-colors whitespace-nowrap">
+                  SMS Tours & Travels
+                </span>
+                <span className="text-[9px] sm:text-[10px] text-slate-500 font-medium tracking-wider uppercase leading-none hidden sm:block">
+                  Pallikaranai, Chennai
+                </span>
+              </div>
+            </Link>
+          </div>
  
           {/* Desktop Nav links */}
           <nav className="hidden md:flex items-center gap-7 lg:gap-8">

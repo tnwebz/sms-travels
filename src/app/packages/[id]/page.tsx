@@ -19,7 +19,7 @@ export default async function PackageDetail({ params }: PackagePageProps) {
 
   // Pre-filled WhatsApp message for booking enquiry
   const encodedWhatsappMsg = encodeURIComponent(
-    `Hi WanderNest Travels, I'm interested in booking the "${pkg.name}" (${pkg.duration}) tour package starting from Chennai. Please share availability and details.`
+    `Hi SMS Tours and Travels, I'm interested in booking the "${pkg.name}" (${pkg.duration}) tour package starting from Chennai. Please share availability and details.`
   );
   const whatsappBookingUrl = `https://wa.me/${businessConfig.phoneRaw}?text=${encodedWhatsappMsg}`;
 

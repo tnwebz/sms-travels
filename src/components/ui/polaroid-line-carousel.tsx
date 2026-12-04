@@ -238,9 +238,10 @@ function useSlideImages(slides: Slide[]): string[] {
 }
 
 const PL_CSS = `
-.pl-root{position:relative;width:100%;overflow:hidden;background:var(--pl-bg);color:var(--pl-ink);user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none;cursor:grab}
+.pl-root{position:relative;width:100%;display:flex;flex-direction:column;overflow:hidden;background:var(--pl-bg);color:var(--pl-ink);user-select:none;-webkit-user-select:none;touch-action:pan-y;outline:none;cursor:grab}
 .pl-root[data-drag='1']{cursor:grabbing}
 .pl-root:focus-visible{box-shadow:inset 0 0 0 2px var(--pl-ink)}
+.pl-stage{position:relative;flex:1 1 auto;min-height:320px;width:100%;overflow:hidden}
 .pl-string{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .pl-card{position:absolute;left:0;top:0;width:var(--pl-cw);transform-origin:50% 0;will-change:transform;cursor:inherit}
 .pl-print{margin-top:10px;background:#fbfaf7;padding:10px 10px 0;box-shadow:0 4px 6px -1px rgba(0,0,0,.08),0 16px 28px -12px rgba(0,0,0,.18);transition:transform .5s cubic-bezier(.2,.7,.2,1),filter .5s ease;border-radius:3px;border:1px solid rgba(0,0,0,0.06)}
@@ -251,18 +252,21 @@ const PL_CSS = `
 .pl-note{height:46px;display:flex;align-items:center;justify-content:center;padding:0 8px;font:italic 600 16px/1.1 ui-serif,Georgia,'Times New Roman',serif;color:#1e1b18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl-peg{position:absolute;left:50%;top:0;width:10px;height:26px;margin-left:-5px;border-radius:2px;background:linear-gradient(90deg,#c9a67a,#e3c9a1 45%,#b8915f);box-shadow:0 2px 4px rgba(0,0,0,.2)}
 .pl-peg::after{content:'';position:absolute;left:4px;top:8px;width:2px;height:7px;background:rgba(80,60,30,.45);border-radius:1px}
-.pl-bar{position:absolute;left:clamp(16px,4vw,56px);right:clamp(16px,4vw,56px);bottom:clamp(14px,2.5vh,28px);display:flex;align-items:center;gap:clamp(12px,2vw,24px);cursor:default;z-index:30}
-.pl-cap{flex:1;min-width:0;overflow:hidden;padding-bottom:.15em}
+.pl-bar{position:relative;flex-shrink:0;padding:10px clamp(12px,4vw,56px) 4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px clamp(12px,2vw,24px);cursor:default;z-index:30}
+.pl-cap{flex:1 1 200px;min-width:0;overflow:hidden;padding-bottom:.15em}
 .pl-cap>*{display:block;animation:pl-in .55s cubic-bezier(.2,.8,.2,1) both}
 .pl-title{font:700 clamp(20px,2.4vw,28px)/1.15 ui-serif,Georgia,'Times New Roman',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--pl-ink, #09090b)}
 .pl-sub{margin-top:4px;font:500 13px/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--pl-muted, #64748b)}
-.pl-count{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--pl-muted, #64748b)}
+.pl-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap;width:100%}
+.pl-nav-group{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pl-count{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:var(--pl-muted, #64748b);white-space:nowrap}
 .pl-count b{color:var(--pl-ink, #09090b);font-weight:700}
-.pl-btn{appearance:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--pl-line, rgba(0,0,0,0.12));background:#ffffff;color:var(--pl-ink, #09090b);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+.pl-btn{appearance:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--pl-line, rgba(0,0,0,0.12));background:#ffffff;color:var(--pl-ink, #09090b);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,0.06);transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease;flex-shrink:0}
 .pl-btn:hover{background:#ea580c;color:#ffffff;border-color:#ea580c;transform:scale(1.05)}
 .pl-btn:active{transform:scale(0.95)}
 .pl-btn:focus-visible{outline:2px solid var(--pl-ink);outline-offset:2px}
-.pl-explore{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:9999px;background:#ea580c;color:#ffffff;font-size:12px;font-weight:700;text-decoration:none;transition:all .2s ease;white-space:nowrap;box-shadow:0 2px 6px rgba(234,88,12,0.25)}
+.pl-explore{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:9999px;background:#ea580c;color:#ffffff;font-size:12px;font-weight:700;text-decoration:none;transition:all .2s ease;white-space:nowrap;box-shadow:0 2px 6px rgba(234,88,12,0.25);flex-shrink:0}
+@media (min-width:640px){.pl-actions{width:auto;justify-content:flex-end;gap:14px}.pl-btn{width:40px;height:40px}.pl-explore{padding:8px 18px}}
 .pl-explore:hover{background:#ff6b1a;transform:translateY(-1px);box-shadow:0 4px 14px rgba(234,88,12,0.4)}
 .pl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes pl-in{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
@@ -325,14 +329,16 @@ export default function PolaroidLineCarousel({
   React.useEffect(() => {
     const root = rootRef.current
     if (!root) return
+    const stage = root.querySelector(".pl-stage") as HTMLElement | null
+    const target = stage || root
     const ro = new ResizeObserver(() => {
-      const r = root.getBoundingClientRect()
+      const r = target.getBoundingClientRect()
       const isMobile = r.width < 640
       const maxFactor = isMobile ? 0.65 : 0.42
-      const cw = Math.round(Math.max(160, Math.min(cardWidth, r.width * maxFactor, r.height * 0.54)))
+      const cw = Math.round(Math.max(160, Math.min(cardWidth, r.width * maxFactor, r.height * 0.56)))
       setSize({ w: r.width, h: r.height, cw })
     })
-    ro.observe(root)
+    ro.observe(target)
     return () => ro.disconnect()
   }, [cardWidth])
 
@@ -517,61 +523,67 @@ export default function PolaroidLineCarousel({
       onPointerCancel={onUp}
     >
       <style>{PL_CSS}</style>
-      <svg className="pl-string" aria-hidden="true">
-        <path ref={pathRef} fill="none" stroke={string} strokeWidth="2" strokeLinecap="round" />
-      </svg>
-      {slides.map((sl, i) => (
-        <div
-          key={i}
-          className="pl-card"
-          data-i={i}
-          data-on={i === active ? "1" : "0"}
-          ref={(el) => {
-            cards.current[i] = el
-          }}
-          aria-hidden={i === active ? undefined : true}
-        >
-          <div className="pl-print">
-            <div className="pl-shot">
-              {srcs[i] ? (
-                <img
-                  src={srcs[i]}
-                  alt={sl.alt || sl.title || ""}
-                  draggable={false}
-                  loading="lazy"
-                />
-              ) : null}
+      <div className="pl-stage">
+        <svg className="pl-string" aria-hidden="true">
+          <path ref={pathRef} fill="none" stroke={string} strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        {slides.map((sl, i) => (
+          <div
+            key={i}
+            className="pl-card"
+            data-i={i}
+            data-on={i === active ? "1" : "0"}
+            ref={(el) => {
+              cards.current[i] = el
+            }}
+            aria-hidden={i === active ? undefined : true}
+          >
+            <div className="pl-print">
+              <div className="pl-shot">
+                {srcs[i] ? (
+                  <img
+                    src={srcs[i]}
+                    alt={sl.alt || sl.title || ""}
+                    draggable={false}
+                    loading="lazy"
+                  />
+                ) : null}
+              </div>
+              <div className="pl-note">{sl.title || ""}</div>
             </div>
-            <div className="pl-note">{sl.title || ""}</div>
+            <div className="pl-peg" />
           </div>
-          <div className="pl-peg" />
-        </div>
-      ))}
+        ))}
+      </div>
       <div className="pl-bar">
         <div className="pl-cap" key={active} aria-hidden="true">
           {s.title ? <span className="pl-title">{s.title}</span> : null}
           {s.caption ? <span className="pl-sub">{s.caption}</span> : null}
         </div>
         
-        {s.href && (
-          <Link href={s.href} className="pl-explore hidden sm:inline-flex">
-            Explore Destination →
-          </Link>
-        )}
+        <div className="pl-actions">
+          {s.href && (
+            <Link href={s.href} className="pl-explore">
+              Explore Destination →
+            </Link>
+          )}
 
-        <span className="pl-count" aria-hidden="true">
-          <b>{pad2(active + 1)}</b> / {pad2(n)}
-        </span>
-        <button type="button" className="pl-btn" aria-label="Previous" onClick={() => step(-1)}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
-        </button>
-        <button type="button" className="pl-btn" aria-label="Next" onClick={() => step(1)}>
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
-        </button>
+          <div className="pl-nav-group">
+            <span className="pl-count" aria-hidden="true">
+              <b>{pad2(active + 1)}</b> / {pad2(n)}
+            </span>
+            <button type="button" className="pl-btn" aria-label="Previous" onClick={() => step(-1)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </button>
+            <button type="button" className="pl-btn" aria-label="Next" onClick={() => step(1)}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
       <div className="pl-sr" aria-live="polite">
         {"Print " + (active + 1) + " of " + n + (s.title ? ": " + s.title : "")}

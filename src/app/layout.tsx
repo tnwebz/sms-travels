@@ -4,6 +4,11 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import PhoneEntranceModal from "@/components/PhoneEntranceModal";
+import { AdminProvider } from "@/context/AdminContext";
+import AdminPasswordModal from "@/components/admin/AdminPasswordModal";
+import AdminFloatingBar from "@/components/admin/AdminFloatingBar";
+import LeadsDrawer from "@/components/admin/LeadsDrawer";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -47,10 +52,20 @@ export default function RootLayout({
       className={`${jakarta.variable} ${playfair.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col font-sans bg-background text-on-background selection:bg-primary-container/20 selection:text-primary">
-        <Navbar />
-        <main className="flex-grow flex flex-col">{children}</main>
-        <Footer />
-        <WhatsAppButton />
+        <AdminProvider>
+          <Navbar />
+          <main className="flex-grow flex flex-col">{children}</main>
+          <Footer />
+          <WhatsAppButton />
+          
+          {/* Customer Phone Entrance Capture */}
+          <PhoneEntranceModal />
+
+          {/* Secret Admin Suite (Triggered by triple-tapping logo) */}
+          <AdminPasswordModal />
+          <AdminFloatingBar />
+          <LeadsDrawer />
+        </AdminProvider>
       </body>
     </html>
   );

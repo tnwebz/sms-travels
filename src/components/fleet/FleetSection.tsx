@@ -13,11 +13,12 @@ import {
   Compass,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { fleet, Vehicle, getFleetCategoryCounts } from "@/data/fleet";
+import { fleet as defaultFleet, Vehicle, getFleetCategoryCounts } from "@/data/fleet";
 import { businessConfig } from "@/data/config";
 import VehicleCard from "@/components/fleet/VehicleCard";
 import VehicleDetailModal from "@/components/fleet/VehicleDetailModal";
 import WhatsAppEnquiryModal from "@/components/fleet/WhatsAppEnquiryModal";
+import { useAdmin } from "@/context/AdminContext";
 
 interface FleetSectionProps {
   initialCategory?: string;
@@ -28,6 +29,8 @@ export default function FleetSection({
   initialCategory = "All",
   showFiltersDrawerDefault = false,
 }: FleetSectionProps) {
+  const { vehicles: dynamicVehicles } = useAdmin();
+  const fleet = dynamicVehicles || defaultFleet;
   // Main Category tab
   const [activeTab, setActiveTab] = useState<string>(initialCategory);
 
@@ -118,7 +121,7 @@ export default function FleetSection({
         const matchName = vehicle.name.toLowerCase().includes(q);
         const matchId = vehicle.id.toLowerCase().includes(q);
         const matchCategory = vehicle.category.toLowerCase().includes(q);
-        const matchAmenities = vehicle.amenities.some((a) => a.toLowerCase().includes(q));
+        const matchAmenities = (vehicle.amenities || []).some((a: string) => a.toLowerCase().includes(q));
         const matchOverview = vehicle.overview.toLowerCase().includes(q);
         if (!matchName && !matchId && !matchCategory && !matchAmenities && !matchOverview) {
           return false;

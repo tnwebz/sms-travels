@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Star, ArrowRight, Clock, ShieldCheck, Compass } from "lucide-react";
-import { packages } from "@/data/packages";
+import { packages as defaultPackages } from "@/data/packages";
 import ParallaxHeader from "@/components/ParallaxHeader";
+import { useAdmin } from "@/context/AdminContext";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -23,6 +24,8 @@ const itemVariants = {
 };
 
 export default function Packages() {
+  const { packages: dynamicPackages } = useAdmin();
+  const packages = dynamicPackages || defaultPackages;
   const [activeType, setActiveType] = useState("All");
   const [activeDuration, setActiveDuration] = useState("All");
   const [activeBudget, setActiveBudget] = useState("All");
@@ -197,7 +200,7 @@ export default function Packages() {
 
                     <div>
                       <ul className="hidden sm:flex text-[10px] text-on-surface-variant flex-col gap-1.5 border-t border-surface-container/40 pt-3 mb-4">
-                        {pkg.inclusions.slice(0, 3).map((inc, i) => (
+                        {(pkg.inclusions || []).slice(0, 3).map((inc: string, i: number) => (
                           <li key={i} className="flex items-start gap-1">
                             <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
                             <span className="line-clamp-1">{inc}</span>
